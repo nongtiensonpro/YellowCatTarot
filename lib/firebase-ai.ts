@@ -38,6 +38,7 @@ export interface FirebaseAiStatus {
   appCheckConfigured: boolean;
   defaultModel: string;
   projectId: string | null;
+  missingEnv: string[];
 }
 
 function readFirebaseConfig(): FirebaseOptions {
@@ -70,11 +71,17 @@ export function getFirebaseAiStatus(): FirebaseAiStatus {
         process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN?.trim() ||
         debugAppCheck
     );
+  const missingEnv: string[] = [];
+  if (!config.apiKey) missingEnv.push('NEXT_PUBLIC_FIREBASE_API_KEY');
+  if (!config.projectId) missingEnv.push('NEXT_PUBLIC_FIREBASE_PROJECT_ID');
+  if (!config.appId) missingEnv.push('NEXT_PUBLIC_FIREBASE_APP_ID');
+
   return {
     configured,
     appCheckConfigured,
     defaultModel: FIREBASE_DEFAULT_MODEL,
     projectId: configured ? (config.projectId ?? null) : null,
+    missingEnv,
   };
 }
 

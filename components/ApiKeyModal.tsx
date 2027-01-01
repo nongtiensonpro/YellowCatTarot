@@ -276,10 +276,20 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
                         )}
                       </>
                     ) : (
-                      <p className="mt-1 text-[13px]">
-                        Thêm cấu hình <code className="rounded bg-bg-sunken px-1 font-mono text-xs">NEXT_PUBLIC_FIREBASE_*</code>{' '}
-                        để người dùng không cần API key (xem FIREBASE_SETUP.md). Hiện tại cần nhập API key cá nhân bên dưới.
-                      </p>
+                      <>
+                        <p className="mt-1 text-[13px]">
+                          Thêm cấu hình <code className="rounded bg-bg-sunken px-1 font-mono text-xs">NEXT_PUBLIC_FIREBASE_*</code>{' '}
+                          để người dùng không cần API key (xem FIREBASE_SETUP.md). Hiện tại cần nhập API key cá nhân bên dưới.
+                        </p>
+                        {firebaseStatus.missingEnv.length > 0 && (
+                          <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+                            Đang thiếu:{' '}
+                            <span className="font-mono text-ink-secondary">{firebaseStatus.missingEnv.join(', ')}</span>. Nếu
+                            bạn đã thêm biến trên Vercel, hãy nhớ tạo deployment mới (Redeploy) để biến{' '}
+                            <code className="font-mono">NEXT_PUBLIC_*</code> được nhúng vào bản build.
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>

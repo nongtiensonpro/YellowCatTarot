@@ -73,7 +73,38 @@ Khi App Check đang được enforce, `localhost` sẽ bị chặn nếu không 
 
 ## 5. Cấu hình trên Vercel / hosting
 
-Thêm toàn bộ biến trong `.env.example` vào **Project Settings → Environment Variables** (Production & Preview). Sau đó **Redeploy** vì biến `NEXT_PUBLIC_*` được nhúng lúc build.
+Vercel **không đọc `.env.local`** (file này bị gitignore và chỉ dùng ở máy local). Bạn phải thêm biến trực tiếp trên Vercel:
+
+1. Vercel Dashboard → chọn project **yellow-cat-tarot** → **Settings** → **Environment Variables**.
+2. Thêm các biến sau (chọn ít nhất **Production** và **Preview**; có thể chọn cả **Development**):
+
+   | Key | Giá trị |
+   |---|---|
+   | `NEXT_PUBLIC_FIREBASE_API_KEY` | `AIzaSyBN0f2vctyr7NUsPKbs3rN9mgyfpp68QXE` |
+   | `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | `yellowcattarot.firebaseapp.com` |
+   | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | `yellowcattarot` |
+   | `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | `yellowcattarot.firebasestorage.app` |
+   | `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | `1097532494807` |
+   | `NEXT_PUBLIC_FIREBASE_APP_ID` | `1:1097532494807:web:92131d10ee694ba206f192` |
+   | `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | `G-KH0LJZ5TRF` (tùy chọn) |
+   | `NEXT_PUBLIC_FIREBASE_AI_MODEL` | `gemini-4-hydrogen` (tùy chọn) |
+   | `NEXT_PUBLIC_FIREBASE_APPCHECK_PROVIDER` | `enterprise` |
+   | `NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY` | site key reCAPTCHA Enterprise (bắt buộc khi App Check enforced) |
+
+   **Không** thêm các biến debug (`NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG`, `NEXT_PUBLIC_FIREBASE_APPCHECK_DEBUG_TOKEN`) lên production.
+
+3. Bấm **Save**.
+4. **Bắt buộc Redeploy:** vào tab **Deployments** → deployment mới nhất → menu **⋯** → **Redeploy** (nên bỏ chọn *Use existing Build Cache*), hoặc push một commit mới.
+   - Lý do: biến `NEXT_PUBLIC_*` được **nhúng vào bundle lúc build**. Thêm biến sau khi build sẽ không có tác dụng cho đến khi build lại.
+5. Mở lại trang production → **Cài đặt → Kết nối AI**:
+   - Nếu vẫn thấy “AI miễn phí chưa được bật”, UI sẽ liệt kê chính xác biến nào đang thiếu (ví dụ `NEXT_PUBLIC_FIREBASE_API_KEY`). Kiểm tra lại tên biến (phân biệt hoa/thường, không có dấu cách thừa, không bọc nháy trong ô value) và đúng môi trường Production.
+6. **Production cũng cần App Check:** đăng ký Web app với reCAPTCHA Enterprise trong Firebase Console (secret key) và thêm domain Vercel vào allowed domains; đặt `NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY` như bảng trên rồi redeploy.
+
+> Lỗi thường gặp:
+> - Chỉ thêm biến mà **không Redeploy** → vẫn thấy “chưa được bật”.
+> - Thêm biến vào môi trường **Development** nhưng deploy **Production** → kiểm tra cả 2 scope.
+> - Gõ sai tên biến hoặc dán kèm dấu `"` / khoảng trắng cuối → xóa và nhập lại.
+> - Chỉ thêm Firebase config mà quên App Check site key → app báo “AI miễn phí đã sẵn sàng” nhưng gọi AI sẽ bị Firebase từ chối 401/403.
 
 ## 6. Kiểm tra
 
