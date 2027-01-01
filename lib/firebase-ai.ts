@@ -97,6 +97,7 @@ export function getFirebaseModelCandidates(preferredModel?: string): string[] {
 interface FirebaseServices {
   ai: AI;
   getGenerativeModel: typeof import('firebase/ai')['getGenerativeModel'];
+  thinkingLevel: typeof import('firebase/ai')['ThinkingLevel'];
 }
 
 let servicesPromise: Promise<FirebaseServices> | null = null;
@@ -144,12 +145,12 @@ async function getFirebaseServices(): Promise<FirebaseServices> {
 
       const aiModule = await import('firebase/ai');
       const useLimitedUseTokens =
-        process.env.NEXT_PUBLIC_FIREBASE_USE_LIMITED_USE_APPCHECK_TOKENS === 'true';
+        process.env.NEXT_PUBLIC_FIREBASE_USE_LIMITED_USE_APPCHECK_TOKENS !== 'false';
       const ai = aiModule.getAI(app, {
         backend: new aiModule.GoogleAIBackend(),
         useLimitedUseAppCheckTokens: useLimitedUseTokens,
       });
-      return { ai, getGenerativeModel: aiModule.getGenerativeModel };
+      return { ai, getGenerativeModel: aiModule.getGenerativeModel, thinkingLevel: aiModule.ThinkingLevel };
     })().catch((error) => {
       servicesPromise = null;
       throw error;
@@ -215,7 +216,7 @@ function friendlyFirebaseError(rawMessage: string): string {
 export async function generateContentViaFirebase(
   params: FirebaseGenerateParams
 ): Promise<FirebaseGenerateResult> {
-  const { ai, getGenerativeModel } = await getFirebaseServices();
+  const { ai, getGenerativeModel, thinkingLevel } = await getFirebaseServices();
   const candidates = getFirebaseModelCandidates(params.preferredModel);
   const maxOutputTokens = params.maxOutputTokens ?? 2048;
 
@@ -225,7 +226,12 @@ export async function generateContentViaFirebase(
       const model: GenerativeModel = getGenerativeModel(ai, {
         model: modelName,
         systemInstruction: params.systemInstruction,
-        generationConfig: { maxOutputTokens },
+        generationConfig: {
+          maxOutputTokens,
+          // Các model Gemini 4.x/3.x mặc định thinking HIGH → rất chậm cho hội thoại tarot.
+          // Hạ xuống LOW để phản hồi nhanh, vẫn đủ sâu cho luận giải.
+          thinkingConfig: { thinkingLevel: thinkingLevel.LOW },
+        },
       });
 
       const result = await model.generateContent({ contents: params.contents });
@@ -253,7 +259,7 @@ export async function testFirebaseAiConnection(): Promise<
   try {
     const result = await generateContentViaFirebase({
       contents: [{ role: 'user', parts: [{ type: 'text', text: 'Trả lời đúng một từ: OK' }] }],
-      maxOutputTokens: 16,
+      maxOutputTokens: 256,
     });
     return { ok: true, modelUsed: result.modelUsed };
   } catch (error) {

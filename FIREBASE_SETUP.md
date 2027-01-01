@@ -48,10 +48,11 @@ Khuyến nghị dùng **reCAPTCHA Enterprise** (miễn phí 10.000 assessments/t
    NEXT_PUBLIC_FIREBASE_APPCHECK_PROVIDER=enterprise
    NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY=6Lxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
    ```
-4. (Tùy chọn) Nếu bật **Replay protection** trong App Check → APIs → Firebase AI Logic, hãy đặt thêm:
+4. (Tùy chọn) Nếu bật **Replay protection** trong App Check → APIs → Firebase AI Logic (như cấu hình hiện tại của project này), SDK đã mặc định dùng limited-use token để tương thích:
    ```env
    NEXT_PUBLIC_FIREBASE_USE_LIMITED_USE_APPCHECK_TOKENS=true
    ```
+   Chỉ đặt `false` nếu bạn chắc chắn không bật Replay protection.
 
 ### Dev localhost với debug token
 
