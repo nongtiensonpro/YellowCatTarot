@@ -13,12 +13,14 @@ import {
   Moon,
   Palette,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { useApiKey } from './ApiKeyProvider';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getFirebaseAiStatus, testFirebaseAiConnection } from '@/lib/firebase-ai';
 import { resolveCardBackFile } from '@/lib/card-backs';
 import Dialog from './ui/Dialog';
 import { Button } from './ui/Button';
@@ -41,6 +43,9 @@ const CARD_BACKS = [
 
 const MODELS = [
   { value: 'gemini-flash-latest', label: 'Gemini Flash Latest (nhanh & mặc định)' },
+  { value: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (mới)' },
+  { value: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash' },
+  { value: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' },
   { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
   { value: 'gemini-3-flash-preview', label: 'Gemini 3 Flash Preview' },
   { value: 'gemini-3.1-flash-lite-preview', label: 'Gemini 3.1 Flash Lite Preview' },
@@ -76,6 +81,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
   const {
     apiKey,
     setApiKey,
+    firebaseAiAvailable,
     preferredModel,
     setPreferredModel,
     isKeyValid,
@@ -92,6 +98,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
     setReduceMotion,
   } = useApiKey();
   const { theme, setTheme } = useTheme();
+  const firebaseStatus = getFirebaseAiStatus();
 
   const [activeTab, setActiveTab] = useState<'ai' | 'experience' | 'appearance'>('ai');
   const [showKey, setShowKey] = useState(false);
@@ -104,6 +111,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
   const [selectedReduceMotion, setSelectedReduceMotion] = useState(reduceMotion);
   const [testingStatus, setTestingStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => {
     if (isOpen) {
@@ -116,41 +124,53 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
       setSelectedReduceMotion(reduceMotion);
       setTestingStatus('idle');
       setErrorMessage('');
+      setSuccessMessage('');
     }
   }, [isOpen, apiKey, preferredModel, preferredCardBack, shuffleTheme, pickingTheme, enableSound, reduceMotion]);
 
   const handleTestKey = async () => {
-    if (!inputKey) {
+    const trimmedKey = inputKey.trim();
+    if (!trimmedKey && !firebaseAiAvailable) {
       setTestingStatus('error');
       setErrorMessage('Vui lòng nhập API key trước khi kiểm tra.');
       return;
     }
     setTestingStatus('testing');
     setErrorMessage('');
+    setSuccessMessage('');
     try {
-      const genAI = new GoogleGenerativeAI(inputKey);
-      const model = genAI.getGenerativeModel({ model: selectedModel });
-      const result = await model.generateContent({
-        contents: [{ role: 'user', parts: [{ text: 'Hello' }] }],
-        generationConfig: { maxOutputTokens: 5 },
-      });
-      const text = result.response.text();
-      if (text) {
-        setTestingStatus('success');
+      if (trimmedKey) {
+        const genAI = new GoogleGenerativeAI(trimmedKey);
+        const model = genAI.getGenerativeModel({ model: selectedModel });
+        const result = await model.generateContent({
+          contents: [{ role: 'user', parts: [{ text: 'Hello' }] }],
+          generationConfig: { maxOutputTokens: 5 },
+        });
+        const text = result.response.text();
+        if (!text) throw new Error('Không nhận được phản hồi từ Gemini API.');
         setIsKeyValid(true);
+        setTestingStatus('success');
+        setSuccessMessage(`API key hợp lệ — sẵn sàng với model ${selectedModel}.`);
       } else {
-        throw new Error('Không nhận được phản hồi từ Gemini API.');
+        const result = await testFirebaseAiConnection();
+        if (!result.ok) {
+          setTestingStatus('error');
+          setErrorMessage(result.error);
+          return;
+        }
+        setTestingStatus('success');
+        setSuccessMessage(`AI miễn phí hoạt động tốt với model ${result.modelUsed}.`);
       }
     } catch (err: any) {
       console.error(err);
+      if (trimmedKey) setIsKeyValid(false);
       setTestingStatus('error');
-      setIsKeyValid(false);
       setErrorMessage(err.message || 'Key không hợp lệ hoặc lỗi kết nối. Hãy kiểm tra lại!');
     }
   };
 
   const handleSave = () => {
-    setApiKey(inputKey);
+    setApiKey(inputKey.trim());
     setPreferredModel(selectedModel);
     setPreferredCardBack(selectedCardBack);
     setShuffleTheme(selectedShuffleTheme);
@@ -214,11 +234,65 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
           {/* AI tab */}
           {activeTab === 'ai' && (
             <div className="flex flex-col gap-5 animate-[fadeIn_0.15s_ease-out]">
+              {/* Free AI via Firebase */}
+              <div
+                className={cn(
+                  'rounded-2xl border p-4 text-sm leading-relaxed',
+                  firebaseAiAvailable
+                    ? 'border-success/30 bg-success/10 text-ink-secondary'
+                    : 'border-line bg-bg text-ink-secondary',
+                )}
+              >
+                <div className="flex items-start gap-3">
+                  <span
+                    className={cn(
+                      'mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+                      firebaseAiAvailable ? 'bg-surface text-success' : 'bg-gold-soft text-gold',
+                    )}
+                  >
+                    <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2 font-medium text-ink">
+                      {firebaseAiAvailable ? 'AI miễn phí đã sẵn sàng' : 'AI miễn phí chưa được bật'}
+                      <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted">
+                        Firebase AI Logic
+                      </span>
+                    </p>
+                    {firebaseAiAvailable ? (
+                      <>
+                        <p className="mt-1 text-[13px]">
+                          Không cần API key: Mèo Vàng dùng Gemini qua Firebase AI Logic (gói miễn phí của Google). Model mặc định:{' '}
+                          <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-ink">
+                            {firebaseStatus.defaultModel}
+                          </code>
+                          . Nếu bạn nhập API key cá nhân bên dưới, key sẽ được ưu tiên và AI miễn phí là phương án dự phòng.
+                        </p>
+                        {!firebaseStatus.appCheckConfigured && (
+                          <p className="mt-2 flex items-start gap-1.5 text-xs text-terracotta">
+                            <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                            Chưa phát hiện App Check site key — Firebase có thể từ chối yêu cầu. Xem FIREBASE_SETUP.md để cấu hình.
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <p className="mt-1 text-[13px]">
+                        Thêm cấu hình <code className="rounded bg-bg-sunken px-1 font-mono text-xs">NEXT_PUBLIC_FIREBASE_*</code>{' '}
+                        để người dùng không cần API key (xem FIREBASE_SETUP.md). Hiện tại cần nhập API key cá nhân bên dưới.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <div className="rounded-2xl border border-line bg-bg p-4 text-sm leading-relaxed text-ink-secondary">
-                <p className="font-medium text-ink">API key được lưu riêng trong trình duyệt của bạn.</p>
+                <p className="font-medium text-ink">
+                  {firebaseAiAvailable ? 'API key cá nhân (tùy chọn)' : 'API key được lưu riêng trong trình duyệt của bạn.'}
+                </p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px]">
                   <li>Lưu trong <code className="rounded bg-bg-sunken px-1 font-mono text-xs">sessionStorage</code>, tự xóa khi đóng tab.</li>
                   <li>Trình duyệt gọi trực tiếp tới Google Gemini, không qua máy chủ của trang.</li>
+                  <li>Không bắt buộc khi AI miễn phí đang bật; key cá nhân dùng khi bạn muốn model riêng hoặc hết lượt miễn phí.</li>
                 </ul>
                 <p className="mt-2 text-[13px]">
                   Lấy khóa miễn phí tại{' '}
@@ -235,8 +309,13 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="gemini-key" className="text-sm font-medium text-ink">
+                <label htmlFor="gemini-key" className="flex items-center gap-2 text-sm font-medium text-ink">
                   Google Gemini API key
+                  {firebaseAiAvailable && (
+                    <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted">
+                      tùy chọn
+                    </span>
+                  )}
                 </label>
                 <div className="relative">
                   <input
@@ -244,7 +323,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
                     type={showKey ? 'text' : 'password'}
                     value={inputKey}
                     onChange={(e) => setInputKey(e.target.value)}
-                    placeholder="AIzaSy…"
+                    placeholder={firebaseAiAvailable ? 'Để trống để dùng AI miễn phí · hoặc nhập AIzaSy…' : 'AIzaSy…'}
                     autoComplete="off"
                     className={cn(fieldClass, 'h-11 pr-12 font-mono')}
                   />
@@ -265,7 +344,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="gemini-model" className="text-sm font-medium text-ink">
-                  Mô hình luận giải
+                  {firebaseAiAvailable ? 'Model ưu tiên cho API key cá nhân' : 'Mô hình luận giải'}
                 </label>
                 <select
                   id="gemini-model"
@@ -279,6 +358,12 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
                     </option>
                   ))}
                 </select>
+                {firebaseAiAvailable && (
+                  <p className="text-xs leading-relaxed text-ink-muted">
+                    Khi dùng AI miễn phí, hệ thống tự thử các model Firebase phù hợp (ưu tiên{' '}
+                    <span className="font-medium text-ink-secondary">{firebaseStatus.defaultModel}</span>).
+                  </p>
+                )}
               </div>
 
               {testingStatus !== 'idle' && (
@@ -302,8 +387,16 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
                     <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   )}
                   <div className="min-w-0">
-                    {testingStatus === 'testing' && <span>Đang kết nối thử tới Google Gemini…</span>}
-                    {testingStatus === 'success' && <span>Kết nối thành công! Mèo Vàng đã sẵn sàng luận giải.</span>}
+                    {testingStatus === 'testing' && (
+                      <span>
+                        {inputKey.trim()
+                          ? 'Đang kiểm tra API key với Google Gemini…'
+                          : 'Đang kiểm tra AI miễn phí qua Firebase…'}
+                      </span>
+                    )}
+                    {testingStatus === 'success' && (
+                      <span>{successMessage || 'Kết nối thành công! Mèo Vàng đã sẵn sàng luận giải.'}</span>
+                    )}
                     {testingStatus === 'error' && (
                       <>
                         <span className="font-semibold">Chưa kết nối được.</span>
@@ -515,7 +608,7 @@ export default function ApiKeyModal({ isOpen, onClose }: ApiKeyModalProps) {
               loading={testingStatus === 'testing'}
               className="mr-auto"
             >
-              {testingStatus === 'testing' ? 'Đang kiểm tra…' : 'Kiểm tra kết nối'}
+              {testingStatus === 'testing' ? 'Đang kiểm tra…' : inputKey.trim() ? 'Kiểm tra API key' : 'Kiểm tra AI miễn phí'}
             </Button>
           )}
           <Button type="button" variant="ghost" size="md" onClick={onClose}>

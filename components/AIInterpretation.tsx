@@ -28,7 +28,8 @@ export default function AIInterpretation({
   const containerRef = useRef<HTMLDivElement>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  const { apiKey, preferredModel } = useApiKey();
+  const { apiKey, preferredModel, firebaseAiAvailable } = useApiKey();
+  const aiReady = Boolean(apiKey) || firebaseAiAvailable;
   const [followUps, setFollowUps] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
@@ -87,7 +88,7 @@ export default function AIInterpretation({
   };
 
   const handleSendChatMessage = async (messageText: string) => {
-    if (!messageText.trim() || chatLoading || !apiKey) return;
+    if (!messageText.trim() || chatLoading || !aiReady) return;
 
     if (!showChat) setShowChat(true);
     setChatError('');
@@ -384,9 +385,16 @@ export default function AIInterpretation({
       {!loading && !error && interpretation && (
         <div className="flex flex-col gap-5 animate-[fadeIn_0.25s_ease-out]" aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-            <span className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-gold">
-              <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              Lời luận giải từ Mèo Vàng
+            <span className="inline-flex flex-wrap items-center gap-2 font-sans text-sm font-semibold text-gold">
+              <span className="inline-flex items-center gap-2">
+                <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                Lời luận giải từ Mèo Vàng
+              </span>
+              {!apiKey && firebaseAiAvailable && (
+                <span className="rounded-full border border-gold/25 bg-gold-soft px-2 py-0.5 text-xs font-medium text-gold">
+                  AI miễn phí
+                </span>
+              )}
             </span>
             <Button variant="secondary" size="sm" onClick={handleCopy} aria-label="Sao chép kết quả luận giải">
               {copySuccess ? (
@@ -407,7 +415,7 @@ export default function AIInterpretation({
           </p>
 
           {/* Chat toggle when collapsed */}
-          {apiKey && !showChat && (
+          {aiReady && !showChat && (
             <div className="flex justify-center">
               <Button variant="secondary" size="md" onClick={() => setShowChat(true)}>
                 <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -417,7 +425,7 @@ export default function AIInterpretation({
           )}
 
           {/* Follow-up chat */}
-          {apiKey && showChat && (
+          {aiReady && showChat && (
             <div className="flex flex-col gap-5 border-t border-line pt-5">
               <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-ink">
@@ -520,7 +528,7 @@ export default function AIInterpretation({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (!inputValue.trim() || chatLoading || !apiKey) return;
+                  if (!inputValue.trim() || chatLoading || !aiReady) return;
                   const userMessage = inputValue.trim();
                   setInputValue('');
                   handleSendChatMessage(userMessage);

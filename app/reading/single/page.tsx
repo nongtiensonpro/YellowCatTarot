@@ -19,7 +19,7 @@ import { Button, buttonClasses } from '@/components/ui/Button';
 type FlowStep = 'INPUT' | 'SHUFFLING' | 'PICKING' | 'RESULT' | 'INTERPRETING' | 'COMPLETE';
 
 export default function SingleCardReading() {
-  const { apiKey, shuffleTheme, pickingTheme, reduceMotion, setBackgroundTheme } = useApiKey();
+  const { apiKey, firebaseAiAvailable, shuffleTheme, pickingTheme, reduceMotion, setBackgroundTheme } = useApiKey();
   const spreadType = spreadTypes.single;
 
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function SingleCardReading() {
 
   const handleGetInterpretation = async () => {
     if (!revealedCard) return;
-    if (!apiKey) {
+    if (!apiKey && !firebaseAiAvailable) {
       setMissingKey(true);
       return;
     }
@@ -348,6 +348,18 @@ export default function SingleCardReading() {
 
                       {step === 'RESULT' && (
                         <>
+                          {aiError && !aiLoading && (
+                            <div
+                              role="alert"
+                              className="flex flex-col gap-2 rounded-2xl border border-danger/30 bg-danger-soft p-3.5 text-left text-sm text-danger"
+                            >
+                              <p className="font-semibold">Mèo Vàng chưa thể luận giải</p>
+                              <p className="break-words text-ink-secondary">{aiError}</p>
+                              <Button variant="danger" size="sm" onClick={handleGetInterpretation} className="w-fit">
+                                Thử lại
+                              </Button>
+                            </div>
+                          )}
                           {missingKey && (
                             <div
                               role="alert"

@@ -29,7 +29,7 @@ import { useEntropyCollector } from '@/hooks/useEntropyCollector';
 type FlowStep = 'INPUT' | 'SHUFFLING' | 'PICKING' | 'RESULT' | 'INTERPRETING' | 'COMPLETE';
 
 export default function CelticCrossReading() {
-  const { apiKey, shuffleTheme, pickingTheme, reduceMotion, setBackgroundTheme } = useApiKey();
+  const { apiKey, firebaseAiAvailable, shuffleTheme, pickingTheme, reduceMotion, setBackgroundTheme } = useApiKey();
   const spreadType = spreadTypes['celtic-cross'];
 
   useEffect(() => {
@@ -247,7 +247,7 @@ export default function CelticCrossReading() {
 
   const handleGetInterpretation = async () => {
     if (drawnCards.length < 10) return;
-    if (!apiKey) {
+    if (!apiKey && !firebaseAiAvailable) {
       setMissingKey(true);
       return;
     }
@@ -451,6 +451,18 @@ export default function CelticCrossReading() {
 
                     {step === 'RESULT' && (
                       <div className="flex w-full max-w-lg flex-col gap-3">
+                        {aiError && !aiLoading && (
+                          <div
+                            role="alert"
+                            className="flex flex-col gap-2 rounded-2xl border border-danger/30 bg-danger-soft p-3.5 text-left text-sm text-danger"
+                          >
+                            <p className="font-semibold">Mèo Vàng chưa thể luận giải</p>
+                            <p className="break-words text-ink-secondary">{aiError}</p>
+                            <Button variant="danger" size="sm" onClick={handleGetInterpretation} className="w-fit">
+                              Thử lại
+                            </Button>
+                          </div>
+                        )}
                         {missingKey && (
                           <div
                             role="alert"

@@ -53,7 +53,7 @@ export default function CardDetailClient({ slug, deckId: initialDeckId }: CardDe
     return null;
   }, [deckId, slug]);
 
-  const { apiKey } = useApiKey();
+  const { apiKey, firebaseAiAvailable } = useApiKey();
   const [isReversed, setIsReversed] = useState(false);
   const [isFlipped, setIsFlipped] = useState(true);
   const [isAskingAi, setIsAskingAi] = useState(false);
@@ -85,9 +85,9 @@ export default function CardDetailClient({ slug, deckId: initialDeckId }: CardDe
 
   const handleAskMeoVang = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!apiKey) {
+    if (!apiKey && !firebaseAiAvailable) {
       setIsAskingAi(true);
-      setAiError('Bạn cần thêm API key Gemini trong Cài đặt để Mèo Vàng luận giải nhé.');
+      setAiError('Bạn cần thêm API key Gemini trong Cài đặt hoặc bật AI miễn phí để Mèo Vàng luận giải nhé.');
       return;
     }
 

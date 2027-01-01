@@ -1,16 +1,7 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { generateContentWithFallback, isAiAvailable } from './ai-provider';
+export { FALLBACK_MODEL_ORDER } from './ai-provider';
 import { SpreadType } from './spreads';
 import { TarotCard as TarotCardType } from './cards-data';
-
-export const FALLBACK_MODEL_ORDER = [
-  'gemini-flash-latest',
-  'gemini-2.5-flash',
-  'gemini-3-flash-preview',
-  'gemini-3.1-flash-lite-preview',
-  'gemini-pro-latest',
-  'gemini-2.5-pro',
-  'gemini-3.1-pro-preview',
-] as const;
 
 export interface CardReading {
   slug: string;
@@ -312,108 +303,61 @@ Hãy luận giải theo phong cách Mèo Vàng Thảo Mai Chữa Lành:
 // GEMINI API — Fallback Chain với cơ chế tự động thử model
 // ═══════════════════════════════════════════════════════════════
 
+export interface ChatMessage {
+  role: 'user' | 'model';
+  content: string;
+}
+
 export async function interpretCards(
   apiKey: string,
   cards: CardReading[],
   spreadType: SpreadType,
   userQuestion?: string,
   preferredModel?: string
-): Promise<{ interpretation: string; modelUsed: string }> {
-  if (!apiKey) {
-    throw new Error('API Key bị thiếu. Vui lòng cài đặt API Key trong menu cài đặt ⚙️.');
+): Promise<{ interpretation: string; modelUsed: string; provider: 'gemini-api-key' | 'firebase' }> {
+  if (!isAiAvailable(apiKey)) {
+    throw new Error(
+      'Chưa có nguồn AI nào được bật. Hãy thêm API key Gemini trong Cài đặt hoặc cấu hình Firebase AI Logic miễn phí.'
+    );
   }
 
-  const genAI = new GoogleGenerativeAI(apiKey);
   const userPrompt = createUserPrompt(cards, spreadType, userQuestion);
-
-  // Xây dựng danh sách các model để thử. Đặt model ưu tiên lên đầu tiên.
-  const modelsToTry: string[] = [];
-  if (preferredModel && FALLBACK_MODEL_ORDER.includes(preferredModel as any)) {
-    modelsToTry.push(preferredModel);
-  }
-  
-  // Thêm các model còn lại trong danh sách fallback
-  FALLBACK_MODEL_ORDER.forEach((m) => {
-    if (!modelsToTry.includes(m)) {
-      modelsToTry.push(m);
-    }
+  const result = await generateContentWithFallback({
+    apiKey,
+    systemInstruction: YELLOW_CAT_SYSTEM_PROMPT,
+    contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+    preferredModel,
+    maxOutputTokens: 2048,
   });
 
-  let lastError: any = null;
-
-  // Lặp qua từng model trong danh sách fallback
-  for (const modelName of modelsToTry) {
-    try {
-      console.log(`[Gemini client] Đang kết nối với model: ${modelName}...`);
-      
-      const model = genAI.getGenerativeModel({
-        model: modelName,
-        systemInstruction: YELLOW_CAT_SYSTEM_PROMPT,
-      });
-
-      const response = await model.generateContent({
-        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-        generationConfig: {
-          temperature: 0.85,
-          topP: 0.95,
-          maxOutputTokens: 2048,
-        },
-      });
-
-      const text = response.response.text();
-      if (text && text.trim()) {
-        console.log(`[Gemini client] Luận giải thành công với model: ${modelName}`);
-        return {
-          interpretation: text,
-          modelUsed: modelName,
-        };
-      }
-      
-      throw new Error('Kết quả trả về rỗng từ Gemini API.');
-    } catch (err: any) {
-      console.warn(`[Gemini client] Thử nghiệm model ${modelName} thất bại:`, err.message || err);
-      lastError = err;
-      // Tiếp tục vòng lặp thử model tiếp theo
-    }
-  }
-
-  // Nếu thử tất cả các model đều thất bại
-  const detailedError = lastError?.message || JSON.stringify(lastError) || 'Lỗi không xác định.';
-  throw new Error(
-    `Mèo Vàng đã cố gắng kết nối hết các tầng mây model của Gemini nhưng thất bại: ${detailedError}. Hãy kiểm tra kết nối mạng hoặc tính hợp lệ của API Key!`
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════
-// CHAT CONVERSATION SYSTEM — Tiếp tục trò chuyện sau giải bài
-// ═══════════════════════════════════════════════════════════════
-
-export interface ChatMessage {
-  role: 'user' | 'model';
-  content: string;
+  return {
+    interpretation: result.text,
+    modelUsed: result.modelUsed,
+    provider: result.provider,
+  };
 }
 
 /**
- * Gửi hội thoại chat tiếp nối tới Gemini API, duy trì nhân vật Mèo Vàng Thảo Mai Ghibli.
+ * Gửi hội thoại chat tiếp nối tới AI, duy trì nhân vật Mèo Vàng Thảo Mai Ghibli.
+ * Tự dùng API key cá nhân nếu có, fallback sang Firebase AI Logic miễn phí khi cần.
  */
 export async function continueTarotChat(
   apiKey: string,
   history: ChatMessage[],
   newMessage: string,
   preferredModel?: string
-): Promise<{ reply: string; modelUsed: string }> {
-  if (!apiKey) {
-    throw new Error('API Key bị thiếu. Vui lòng kiểm tra lại cấu hình API Key ⚙️.');
+): Promise<{ reply: string; modelUsed: string; provider: 'gemini-api-key' | 'firebase' }> {
+  if (!isAiAvailable(apiKey)) {
+    throw new Error(
+      'Chưa có nguồn AI nào được bật. Hãy thêm API key Gemini trong Cài đặt hoặc cấu hình Firebase AI Logic miễn phí.'
+    );
   }
 
-  const genAI = new GoogleGenerativeAI(apiKey);
-
   const MAX_HISTORY_MESSAGES = 10;
-  const trimmedHistory = history.length > MAX_HISTORY_MESSAGES
-    ? history.slice(history.length - MAX_HISTORY_MESSAGES)
-    : history;
+  const trimmedHistory =
+    history.length > MAX_HISTORY_MESSAGES ? history.slice(history.length - MAX_HISTORY_MESSAGES) : history;
 
-  const contents = trimmedHistory.map((msg) => ({
+  const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = trimmedHistory.map((msg) => ({
     role: msg.role === 'user' ? 'user' : 'model',
     parts: [{ text: msg.content }],
   }));
@@ -423,54 +367,17 @@ export async function continueTarotChat(
     parts: [{ text: newMessage }],
   });
 
-  const modelsToTry: string[] = [];
-  if (preferredModel && FALLBACK_MODEL_ORDER.includes(preferredModel as any)) {
-    modelsToTry.push(preferredModel);
-  }
-  FALLBACK_MODEL_ORDER.forEach((m) => {
-    if (!modelsToTry.includes(m)) {
-      modelsToTry.push(m);
-    }
+  const result = await generateContentWithFallback({
+    apiKey,
+    systemInstruction: YELLOW_CAT_SYSTEM_PROMPT,
+    contents,
+    preferredModel,
+    maxOutputTokens: 2048,
   });
 
-  let lastError: any = null;
-
-  for (const modelName of modelsToTry) {
-    try {
-      console.log(`[Gemini client] Đang tiếp tục trò chuyện với model: ${modelName}...`);
-      
-      const model = genAI.getGenerativeModel({
-        model: modelName,
-        systemInstruction: YELLOW_CAT_SYSTEM_PROMPT,
-      });
-
-      const response = await model.generateContent({
-        contents,
-        generationConfig: {
-          temperature: 0.85,
-          topP: 0.95,
-          maxOutputTokens: 2048,
-        },
-      });
-
-      const text = response.response.text();
-      if (text && text.trim()) {
-        console.log(`[Gemini client] Trả lời trò chuyện thành công với model: ${modelName}`);
-        return {
-          reply: text,
-          modelUsed: modelName,
-        };
-      }
-      
-      throw new Error('Kết quả trả về rỗng từ Gemini API.');
-    } catch (err: any) {
-      console.warn(`[Gemini client] Lượt trò chuyện với model ${modelName} thất bại:`, err.message || err);
-      lastError = err;
-    }
-  }
-
-  const detailedError = lastError?.message || JSON.stringify(lastError) || 'Lỗi không xác định.';
-  throw new Error(
-    `Mèo Vàng đã cố gắng kết nối hết các tầng mây model của Gemini để trò chuyện nhưng thất bại: ${detailedError}`
-  );
+  return {
+    reply: result.text,
+    modelUsed: result.modelUsed,
+    provider: result.provider,
+  };
 }

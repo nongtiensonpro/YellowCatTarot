@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, KeyRound } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import YellowCat from '@/components/YellowCat';
+import AiAvailabilityBadge from '@/components/AiAvailabilityBadge';
 import { buttonClasses } from '@/components/ui/Button';
 import { useApiKey } from '@/components/ApiKeyProvider';
 
@@ -70,8 +71,7 @@ export default function HomeHero() {
           </div>
           <span className="hidden h-4 w-px bg-line sm:block" aria-hidden="true" />
           <div className="flex items-center gap-2">
-            <KeyRound className="h-3.5 w-3.5 text-gold" strokeWidth={1.75} aria-hidden="true" />
-            <dd>luận giải bằng Gemini AI</dd>
+            <AiAvailabilityBadge variant="text" />
           </div>
         </dl>
       </div>

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, KeyRound, MessageCircle, Sparkles, Star } from 'lucide-react';
+import { ArrowRight, MessageCircle, Sparkles, Star } from 'lucide-react';
 import SpreadDiagram, { type SpreadDiagramVariant } from '@/components/SpreadDiagram';
 import AppFooter from '@/components/layout/AppFooter';
+import AiAvailabilityBadge from '@/components/AiAvailabilityBadge';
 
 export const metadata: Metadata = {
   title: 'Trải bài Tarot',
@@ -86,10 +87,7 @@ export default function ReadingHub() {
               từng lá và nhận luận giải từ Mèo Vàng.
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs text-ink-secondary">
-            <KeyRound className="h-3.5 w-3.5 text-gold" strokeWidth={1.75} aria-hidden="true" />
-            Luận giải AI dùng API key trong Cài đặt
-          </div>
+          <AiAvailabilityBadge />
         </div>
 
         {/* Mode grid */}

@@ -31,7 +31,7 @@ type FlowStep =
   | 'CHAT_PICKING';
 
 export default function InteractiveReadingPage() {
-  const { apiKey, shuffleTheme, pickingTheme, reduceMotion, setBackgroundTheme } = useApiKey();
+  const { apiKey, firebaseAiAvailable, shuffleTheme, pickingTheme, reduceMotion, setBackgroundTheme } = useApiKey();
 
   useEffect(() => {
     setBackgroundTheme('enchanted-forest');
@@ -155,7 +155,7 @@ export default function InteractiveReadingPage() {
 
   // START SHUFFLE
   const handleStartShuffle = async () => {
-    if (!apiKey) {
+    if (!apiKey && !firebaseAiAvailable) {
       setSetupError(
         'Bạn cần thêm API key Gemini trong Cài đặt (góc trên bên phải) để bắt đầu cuộc đối thoại cùng Mèo Vàng.',
       );

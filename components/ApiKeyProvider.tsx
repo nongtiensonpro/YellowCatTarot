@@ -1,10 +1,13 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { isFirebaseAiConfigured } from '@/lib/firebase-ai';
 
 interface ApiKeyContextType {
   apiKey: string;
   setApiKey: (key: string) => void;
+  /** True khi Firebase AI Logic (Gemini miễn phí) đã được cấu hình qua biến môi trường */
+  firebaseAiAvailable: boolean;
   preferredModel: string;
   setPreferredModel: (model: string) => void;
   isKeyValid: boolean | null;
@@ -26,6 +29,7 @@ interface ApiKeyContextType {
 const ApiKeyContext = createContext<ApiKeyContextType | undefined>(undefined);
 
 export function ApiKeyProvider({ children }: { children: React.ReactNode }) {
+  const firebaseAiAvailable = isFirebaseAiConfigured();
   const [apiKey, _setApiKey] = useState<string>('');
   const [preferredModel, setPreferredModel] = useState<string>('gemini-flash-latest');
   const [preferredCardBack, setPreferredCardBack] = useState<string>('default');
@@ -116,6 +120,7 @@ export function ApiKeyProvider({ children }: { children: React.ReactNode }) {
       value={{
         apiKey,
         setApiKey,
+        firebaseAiAvailable,
         preferredModel,
         setPreferredModel: updatePreferredModel,
         isKeyValid,

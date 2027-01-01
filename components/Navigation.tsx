@@ -28,7 +28,8 @@ const WORKSPACE_PATHS = ['/reading/reader-studio', '/reading/free'];
 
 export default function Navigation() {
   const pathname = usePathname();
-  const { apiKey } = useApiKey();
+  const { apiKey, firebaseAiAvailable } = useApiKey();
+  const aiReady = Boolean(apiKey) || firebaseAiAvailable;
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const isWorkspace = WORKSPACE_PATHS.some((p) => pathname?.startsWith(p));
@@ -106,12 +107,12 @@ export default function Navigation() {
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
-              aria-label={apiKey ? 'Cài đặt — đã kết nối AI' : 'Cài đặt'}
+              aria-label={apiKey ? 'Cài đặt — đã kết nối API key cá nhân' : firebaseAiAvailable ? 'Cài đặt — AI miễn phí đã sẵn sàng' : 'Cài đặt'}
               className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface/70 px-3 text-sm font-medium text-ink-secondary transition-colors hover:border-gold hover:text-gold sm:px-4"
             >
               <Settings className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
               <span className="hidden sm:inline">Cài đặt</span>
-              {apiKey && (
+              {aiReady && (
                 <span
                   className="h-2 w-2 rounded-full bg-success shadow-[0_0_0_3px_color-mix(in_srgb,var(--success)_25%,transparent)]"
                   aria-hidden="true"
