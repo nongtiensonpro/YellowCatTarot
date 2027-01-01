@@ -37,7 +37,7 @@ Xem đầy đủ trong [`.env.example`](./.env.example). Các biến chính:
 
 - `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` (bắt buộc để bật AI miễn phí)
 - `NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY` + `NEXT_PUBLIC_FIREBASE_APPCHECK_PROVIDER` (App Check)
-- `NEXT_PUBLIC_FIREBASE_AI_MODEL` (mặc định `gemini-4-hydrogen`)
+- `NEXT_PUBLIC_FIREBASE_AI_MODEL` (mặc định `gemini-3.5-flash-lite`)
 
 ## Lệnh hữu ích
 

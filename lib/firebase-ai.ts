@@ -6,16 +6,17 @@ import type { AI, Content, GenerativeModel } from 'firebase/ai';
  * Các biến môi trường đều là NEXT_PUBLIC_* vì Firebase web config vốn công khai;
  * quyền truy cập được bảo vệ bằng Firebase App Check.
  */
-const FIREBASE_DEFAULT_MODEL = process.env.NEXT_PUBLIC_FIREBASE_AI_MODEL?.trim() || 'gemini-4-hydrogen';
+const FIREBASE_DEFAULT_MODEL = process.env.NEXT_PUBLIC_FIREBASE_AI_MODEL?.trim() || 'gemini-3.5-flash-lite';
 
 /**
  * Thứ tự ưu tiên model trên Firebase AI Logic.
+ * Bắt đầu bằng Flash-Lite (phản hồi nhanh, phù hợp hội thoại tarot), sau đó mới đến các model nặng hơn.
  * Tất cả đều thuộc nhóm model ổn định, không yêu cầu bật billing (trừ khi project đã nâng Blaze).
  */
 export const FIREBASE_MODEL_FALLBACK = [
+  'gemini-3.5-flash-lite',
   'gemini-4-hydrogen',
   'gemini-3.8-flash',
-  'gemini-3.5-flash-lite',
   'gemini-helium',
   'gemini-2.5-flash',
 ] as const;

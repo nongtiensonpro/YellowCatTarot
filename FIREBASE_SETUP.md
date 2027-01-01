@@ -33,7 +33,7 @@ Khi được cấu hình:
    - Gemini Developer API (thông qua project Google Cloud liên kết)
 4. **App Check cho Firebase AI Logic:** từ ngày **02/11/2026**, Firebase tự động bật enforcement cho các project mới; từ **21/01/2027** enforcement là bắt buộc. Hãy cấu hình App Check ngay từ đầu (bước 4 bên dưới).
 
-Model mặc định của ứng dụng là `gemini-4-hydrogen` (ổn định, không yêu cầu billing). Có thể đổi bằng biến `NEXT_PUBLIC_FIREBASE_AI_MODEL`. Danh sách fallback tự động: `gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-3.5-flash-lite` → `gemini-helium` → `gemini-2.5-flash`.
+Model mặc định của ứng dụng là `gemini-3.5-flash-lite` (phản hồi nhanh, ổn định, không yêu cầu billing; các model Gemini 4/3.8 có thể rất chậm trên hạn mức miễn phí). Có thể đổi bằng biến `NEXT_PUBLIC_FIREBASE_AI_MODEL`. Danh sách fallback tự động: `gemini-3.5-flash-lite` → `gemini-4-hydrogen` → `gemini-3.8-flash` → `gemini-helium` → `gemini-2.5-flash`.
 
 ## 4. Cấu hình App Check (bắt buộc khi đã bật enforcement)
 
@@ -88,7 +88,7 @@ Vercel **không đọc `.env.local`** (file này bị gitignore và chỉ dùng 
    | `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | `1097532494807` |
    | `NEXT_PUBLIC_FIREBASE_APP_ID` | `1:1097532494807:web:92131d10ee694ba206f192` |
    | `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | `G-KH0LJZ5TRF` (tùy chọn) |
-   | `NEXT_PUBLIC_FIREBASE_AI_MODEL` | `gemini-4-hydrogen` (tùy chọn) |
+   | `NEXT_PUBLIC_FIREBASE_AI_MODEL` | `gemini-3.5-flash-lite` (tùy chọn) |
    | `NEXT_PUBLIC_FIREBASE_APPCHECK_PROVIDER` | `enterprise` |
    | `NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY` | site key reCAPTCHA Enterprise (bắt buộc khi App Check enforced) |
 
