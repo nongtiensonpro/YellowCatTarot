@@ -8,7 +8,7 @@ import CardBack from './CardBack';
 
 interface TarotCardProps {
   card?: TarotCardType; // Có thể undefined nếu chỉ hiển thị mặt sau (ví dụ: bộ bài chưa chọn)
-  isFlipped?: boolean;  // true: hiện mặt trước, false: hiện mặt sau
+  isFlipped?: boolean; // true: hiện mặt trước, false: hiện mặt sau
   isReversed?: boolean; // true: quay ngược lá bài 180 độ
   size?: 'sm' | 'md' | 'lg' | 'xl';
   onClick?: () => void;
@@ -17,6 +17,7 @@ interface TarotCardProps {
   deckCardBack?: string;
   imageQuality?: number;
   imageSizes?: string;
+  priority?: boolean;
 }
 
 const sizeClasses = {
@@ -35,78 +36,70 @@ function TarotCard({
   interactive = true,
   className = '',
   deckCardBack,
-  imageQuality = 95,
+  imageQuality = 90,
   imageSizes = "(max-width: 640px) 240px, (max-width: 1024px) 320px, 440px",
+  priority,
 }: TarotCardProps) {
   const sizeClass = sizeClasses[size];
+  const isClickable = interactive && Boolean(onClick);
 
-  // Cấu hình animation cho Framer Motion lật bài 3D
-  const cardVariants = {
-    back: { rotateY: 0 },
-    front: { rotateY: 180 },
-  };
-
-  const handleCardClick = () => {
-    if (interactive && onClick) {
-      onClick();
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!isClickable) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onClick?.();
     }
   };
 
   return (
     <div
-      onClick={handleCardClick}
+      onClick={isClickable ? onClick : undefined}
+      onKeyDown={handleKeyDown}
+      role={isClickable ? 'button' : undefined}
+      tabIndex={isClickable ? 0 : undefined}
+      aria-label={
+        isClickable
+          ? `${card ? `${card.nameVi} (${card.nameEn})` : 'Lá bài'}${isReversed ? ', chiều ngược' : ''} — nhấn để lật`
+          : undefined
+      }
       className={`relative ${sizeClass} perspective-1000 select-none ${
-        interactive && onClick ? 'cursor-pointer' : ''
+        isClickable ? 'cursor-pointer' : ''
       } ${className}`}
+      style={{ ['--card-radius' as string]: size === 'sm' ? '8px' : size === 'md' ? '12px' : '16px' }}
     >
       <motion.div
-        className="w-full h-full transform-style-3d relative"
+        className="relative h-full w-full transform-style-3d"
         initial={isFlipped ? 'front' : 'back'}
         animate={isFlipped ? 'front' : 'back'}
-        variants={cardVariants}
-        transition={{ duration: 0.6, ease: 'easeInOut' }}
+        variants={{ back: { rotateY: 0 }, front: { rotateY: 180 } }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         style={{ width: '100%', height: '100%' }}
       >
-        {/* MẶT SAU LÁ BÀI (Hiện khi rotateY = 0) */}
-        <div className="absolute inset-0 w-full h-full backface-hidden z-10">
+        {/* Mặt sau */}
+        <div className="backface-hidden absolute inset-0 z-10 h-full w-full overflow-hidden">
           <CardBack deckCardBack={deckCardBack} />
         </div>
 
-        {/* MẶT TRƯỚC LÁ BÀI (Hiện khi rotateY = 180, lật ngược trục Y) */}
+        {/* Mặt trước */}
         <div
-          className="absolute inset-0 w-full h-full backface-hidden flex flex-col justify-between overflow-hidden"
-          style={{
-            transform: 'rotateY(180deg)',
-            boxShadow: '0 10px 25px rgba(0, 0, 0, 0.5)',
-            borderRadius: size === 'sm' ? '8px' : size === 'md' ? '12px' : '16px',
-          }}
+          className="backface-hidden absolute inset-0 flex h-full w-full flex-col justify-between overflow-hidden border border-line-strong bg-surface shadow-[0_14px_34px_-18px_rgba(0,0,0,0.55)]"
+          style={{ transform: 'rotateY(180deg)', borderRadius: 'var(--card-radius, 12px)' }}
         >
-          {/* Ảnh thực tế của lá bài */}
           {card ? (
-            <div
-              className={`relative w-full h-full overflow-hidden transition-all duration-300 ${
-                isReversed ? 'rotate-180' : ''
-              }`}
-            >
+            <div className={`relative h-full w-full overflow-hidden ${isReversed ? 'rotate-180' : ''}`}>
               <Image
                 src={card.imagePath}
                 alt={`${card.nameVi} (${card.nameEn}) ${isReversed ? '- Chiều Ngược' : '- Chiều Xuôi'}`}
                 fill
                 quality={imageQuality}
                 sizes={imageSizes}
-                className="object-fill"
-                priority={size === 'lg' || size === 'xl'}
+                className="object-cover"
+                priority={priority ?? (size === 'lg' || size === 'xl')}
               />
-
-              {/* Shimmer overlay when active hover */}
-              {interactive && (
-                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent -translate-x-full hover:animate-[shimmer_1.5s_infinite] pointer-events-none" />
-              )}
             </div>
           ) : (
-            // Fallback nếu không có data card
-            <div className="w-full h-full flex items-center justify-center bg-bg-mid">
-              <div className="w-8 h-8 rounded-full border-2 border-gold-light border-t-transparent animate-spin" />
+            <div className="flex h-full w-full items-center justify-center bg-surface-raised">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-gold border-t-transparent" />
             </div>
           )}
         </div>

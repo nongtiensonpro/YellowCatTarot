@@ -194,7 +194,7 @@ export const renderParsedMarkdown = (text: string) => {
         <ul key={`ul-${i}`} className="my-2 space-y-1.5 pl-1">
           {listItems.map((item, lIdx) => (
             <li key={lIdx} className="flex items-start gap-2 text-sm text-text-primary font-lora leading-relaxed" style={{ paddingLeft: `${Math.min(item.indent, 4) * 8}px` }}>
-              <span className="text-gold-primary/60 mt-1.5 text-[6px] flex-shrink-0">●</span>
+              <span className="text-gold-primary/60 mt-1.5 text-xs flex-shrink-0">●</span>
               <span>{renderInlineMarkdown(item.content, `li-${i}-${lIdx}`)}</span>
             </li>
           ))}

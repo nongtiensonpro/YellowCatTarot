@@ -107,6 +107,10 @@ export function ApiKeyProvider({ children }: { children: React.ReactNode }) {
     sessionStorage.setItem('gemini_reduce_motion', reduce ? 'true' : 'false');
   };
 
+  useEffect(() => {
+    document.documentElement.dataset.reduceMotion = reduceMotion ? 'true' : 'false';
+  }, [reduceMotion]);
+
   return (
     <ApiKeyContext.Provider
       value={{

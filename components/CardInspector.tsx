@@ -3,8 +3,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Crosshair,
+  RotateCcw,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { TarotCard } from '@/lib/cards-data';
 import { getDeck } from '@/lib/deck-registry';
+import { cn } from '@/lib/cn';
 
 interface CardInspectorProps {
   card: TarotCard;
@@ -14,7 +30,13 @@ interface CardInspectorProps {
   deckId?: string;
 }
 
-export default function CardInspector({ card, isOpen, onClose, singleCardOnly = false, deckId = 'rws' }: CardInspectorProps) {
+export default function CardInspector({
+  card,
+  isOpen,
+  onClose,
+  singleCardOnly = false,
+  deckId = 'rws',
+}: CardInspectorProps) {
   const [currentCard, setCurrentCard] = useState<TarotCard>(card);
   const [zoomScale, setZoomScale] = useState(1);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
@@ -23,30 +45,32 @@ export default function CardInspector({ card, isOpen, onClose, singleCardOnly = 
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef(0);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const [isMobile, setIsMobile] = useState(false);
-  
+
   // Detect screen size on mount & when isOpen changes
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const mobile = window.innerWidth < 768;
       setIsMobile(mobile);
-      // Auto-hide info panel on mobile to focus on card image, show by default on desktop
       setShowInfo(!mobile);
     }
   }, [isOpen]);
 
-  // Toggle body overflow & styling when inspector is open
+  // Toggle body styling & scroll lock when inspector is open
   useEffect(() => {
     if (isOpen) {
       document.body.classList.add('inspector-open');
-    } else {
-      document.body.classList.remove('inspector-open');
+      const previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.classList.remove('inspector-open');
+        document.body.style.overflow = previousOverflow;
+      };
     }
-    return () => {
-      document.body.classList.remove('inspector-open');
-    };
+    document.body.classList.remove('inspector-open');
   }, [isOpen]);
 
   // Reset state when card changes
@@ -56,25 +80,17 @@ export default function CardInspector({ card, isOpen, onClose, singleCardOnly = 
     setPanOffset({ x: 0, y: 0 });
   }, [card]);
 
-  // Handle keyboard shortcuts (Escape, Left, Right Arrow)
+  // Move focus into the dialog & restore on close
   useEffect(() => {
     if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      } else if (!singleCardOnly && e.key === 'ArrowLeft') {
-        handlePrev();
-      } else if (!singleCardOnly && e.key === 'ArrowRight') {
-        handleNext();
-      }
+    const previous = document.activeElement as HTMLElement | null;
+    const timer = window.setTimeout(() => rootRef.current?.focus(), 40);
+    return () => {
+      window.clearTimeout(timer);
+      previous?.focus?.();
     };
+  }, [isOpen]);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, currentCard, singleCardOnly, onClose]);
-
-  // Navigate to previous card
   const handlePrev = () => {
     if (singleCardOnly) return;
     setZoomScale(1);
@@ -85,7 +101,6 @@ export default function CardInspector({ card, isOpen, onClose, singleCardOnly = 
     setCurrentCard(deckProvider.cards[prevIndex]);
   };
 
-  // Navigate to next card
   const handleNext = () => {
     if (singleCardOnly) return;
     setZoomScale(1);
@@ -96,27 +111,50 @@ export default function CardInspector({ card, isOpen, onClose, singleCardOnly = 
     setCurrentCard(deckProvider.cards[nextIndex]);
   };
 
+  // Handle keyboard shortcuts (Escape, Left, Right Arrow, Tab trap)
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (!singleCardOnly && e.key === 'ArrowLeft') {
+        handlePrev();
+      } else if (!singleCardOnly && e.key === 'ArrowRight') {
+        handleNext();
+      } else if (e.key === 'Tab' && rootRef.current) {
+        const nodes = Array.from(
+          rootRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'),
+        ).filter((el) => el.offsetParent !== null);
+        if (nodes.length === 0) return;
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  });
+
   const getClampedOffset = (x: number, y: number, scale: number) => {
     if (!cardRef.current || !containerRef.current) return { x: 0, y: 0 };
     const cardRect = cardRef.current.getBoundingClientRect();
     const containerRect = containerRef.current.getBoundingClientRect();
-
     const baseWidth = cardRect.width / scale;
     const baseHeight = cardRect.height / scale;
-
     const zoomedWidth = baseWidth * scale;
     const zoomedHeight = baseHeight * scale;
-
-    const maxX = zoomedWidth > containerRect.width 
-      ? (zoomedWidth - containerRect.width) / 2 
-      : 0;
-    const maxY = zoomedHeight > containerRect.height 
-      ? (zoomedHeight - containerRect.height) / 2 
-      : 0;
-
+    const maxX = zoomedWidth > containerRect.width ? (zoomedWidth - containerRect.width) / 2 : 0;
+    const maxY = zoomedHeight > containerRect.height ? (zoomedHeight - containerRect.height) / 2 : 0;
     const limitX = maxX + 50;
     const limitY = maxY + 50;
-
     return {
       x: Math.max(-limitX, Math.min(limitX, x)),
       y: Math.max(-limitY, Math.min(limitY, y)),
@@ -129,29 +167,13 @@ export default function CardInspector({ card, isOpen, onClose, singleCardOnly = 
     if (scale === 1) {
       setPanOffset({ x: 0, y: 0 });
     } else {
-      setPanOffset(prev => getClampedOffset(prev.x, prev.y, scale));
+      setPanOffset((prev) => getClampedOffset(prev.x, prev.y, scale));
     }
   };
 
-  // Zoom In / Zoom Out controls
-  const handleZoomIn = () => {
-    updateZoomAndOffset(zoomScale + 0.5);
-  };
+  const handleResetZoom = () => updateZoomAndOffset(1);
+  const handleDoubleClick = () => updateZoomAndOffset(zoomScale > 1 ? 1 : 2);
 
-  const handleZoomOut = () => {
-    updateZoomAndOffset(zoomScale - 0.5);
-  };
-
-  const handleResetZoom = () => {
-    updateZoomAndOffset(1);
-  };
-
-  // Double click to zoom toggle
-  const handleDoubleClick = () => {
-    updateZoomAndOffset(zoomScale > 1 ? 1 : 2);
-  };
-
-  // Handle mouse wheel zoom
   const handleWheel = (e: React.WheelEvent) => {
     updateZoomAndOffset(zoomScale + (e.deltaY < 0 ? 0.25 : -0.25));
   };
@@ -160,7 +182,6 @@ export default function CardInspector({ card, isOpen, onClose, singleCardOnly = 
     if (zoomScale <= 1) return;
     const target = e.target as HTMLElement;
     if (target.closest('button')) return;
-    
     e.preventDefault();
     dragStartRef.current = { x: e.clientX - panOffset.x, y: e.clientY - panOffset.y };
     setIsDragging(true);
@@ -172,9 +193,7 @@ export default function CardInspector({ card, isOpen, onClose, singleCardOnly = 
     e.preventDefault();
     const rawX = e.clientX - dragStartRef.current.x;
     const rawY = e.clientY - dragStartRef.current.y;
-    
-    const clamped = getClampedOffset(rawX, rawY, zoomScale);
-    setPanOffset(clamped);
+    setPanOffset(getClampedOffset(rawX, rawY, zoomScale));
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -182,169 +201,127 @@ export default function CardInspector({ card, isOpen, onClose, singleCardOnly = 
     dragStartRef.current = null;
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch (err) {}
+    } catch {
+      // ignore
+    }
   };
 
-  const panStep = 120; // Pixels to pan per click
-  const panUp = () => {
-    setPanOffset(prev => getClampedOffset(prev.x, prev.y + panStep, zoomScale));
-  };
-  const panDown = () => {
-    setPanOffset(prev => getClampedOffset(prev.x, prev.y - panStep, zoomScale));
-  };
-  const panLeft = () => {
-    setPanOffset(prev => getClampedOffset(prev.x + panStep, prev.y, zoomScale));
-  };
-  const panRight = () => {
-    setPanOffset(prev => getClampedOffset(prev.x - panStep, prev.y, zoomScale));
-  };
+  const panStep = 120;
+  const panUp = () => setPanOffset((prev) => getClampedOffset(prev.x, prev.y + panStep, zoomScale));
+  const panDown = () => setPanOffset((prev) => getClampedOffset(prev.x, prev.y - panStep, zoomScale));
+  const panLeft = () => setPanOffset((prev) => getClampedOffset(prev.x + panStep, prev.y, zoomScale));
+  const panRight = () => setPanOffset((prev) => getClampedOffset(prev.x - panStep, prev.y, zoomScale));
 
-  // Touch handlers for swipe actions on mobile
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (singleCardOnly) return;
-    if (zoomScale > 1) return; // Prevent swiping while zoomed in
-    const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchEndX - touchStartX.current;
-    
-    // Swipe distance threshold: 60px
+    if (singleCardOnly || zoomScale > 1) return;
+    const diff = e.changedTouches[0].clientX - touchStartX.current;
     if (Math.abs(diff) > 60) {
-      if (diff > 0) {
-        handlePrev(); // Swipe Right -> Prev card
-      } else {
-        handleNext(); // Swipe Left -> Next card
-      }
+      if (diff > 0) handlePrev();
+      else handleNext();
     }
   };
+
+  const iconButton =
+    'inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface/60 text-ink-secondary transition-colors hover:border-gold hover:text-gold disabled:opacity-30 disabled:pointer-events-none';
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
+          ref={rootRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Ngắm lá bài ${currentCard.nameVi}`}
+          data-workspace="candle"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[99] flex flex-col items-center justify-center bg-black/95 backdrop-blur-md select-none font-sans overflow-hidden"
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-[99] flex select-none flex-col overflow-hidden bg-[#0b0806]/95 text-ink outline-none backdrop-blur-md"
           onWheel={handleWheel}
         >
-          {/* Subtle Ghibli-themed background particles */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-25">
-            {[...Array(15)].map((_, i) => (
-              <div
-                key={i}
-                className="absolute w-1 h-1 bg-gold-primary rounded-full blur-[1px] animate-[sparkleFloat_8s_infinite]"
-                style={{
-                  top: `${Math.random() * 100}%`,
-                  left: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 5}s`,
-                }}
-              />
-            ))}
-          </div>
-
-          {/* TOP CONTROLS BAR */}
-          <div className="fixed top-0 left-0 w-full h-16 px-4 md:px-6 flex items-center justify-between bg-gradient-to-b from-black/95 via-black/85 to-transparent z-40">
-            {/* Title / Info */}
-            <div className="text-white flex-1 min-w-0 pr-4">
-              <h3 className="font-cinzel text-sm md:text-lg font-bold text-gold-light truncate tracking-wide leading-tight">
-                {currentCard.nameVi}
-              </h3>
-              <p className="text-4xs md:text-xs text-text-secondary/70 italic font-lora truncate">
-                {currentCard.nameEn} • {currentCard.arcana === 'major' ? 'Đại Bí Ẩn' : 'Tiểu Bí Ẩn'}
+          {/* Top bar */}
+          <div className="relative z-40 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-black/40 px-4 sm:px-6">
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate font-display text-base font-bold text-ink sm:text-lg">{currentCard.nameVi}</h2>
+              <p className="truncate text-xs text-ink-secondary">
+                {currentCard.nameEn} · {currentCard.arcana === 'major' ? 'Đại bí ẩn' : 'Tiểu bí ẩn'}
               </p>
             </div>
 
-            {/* Quick Actions */}
-            <div className="flex items-center gap-1.5 md:gap-3 flex-shrink-0">
-              {/* Zoom Out Button */}
-              <button
-                onClick={handleZoomOut}
-                disabled={zoomScale <= 1}
-                className="p-1.5 md:p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-gold-primary/30 transition-all text-white disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-xs"
-                title="Thu nhỏ"
-              >
-                ➖
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <button type="button" onClick={() => updateZoomAndOffset(zoomScale - 0.5)} disabled={zoomScale <= 1} className={iconButton} aria-label="Thu nhỏ" title="Thu nhỏ">
+                <ZoomOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
-
-              {/* Zoom Scale Indicator */}
-              <span className="text-4xs md:text-xs text-gold-light font-bold w-10 md:w-12 text-center bg-black/40 py-1 rounded-md border border-white/5">
+              <span className="w-12 text-center text-xs font-semibold text-gold" aria-live="polite">
                 {Math.round(zoomScale * 100)}%
               </span>
-
-              {/* Zoom In Button */}
-              <button
-                onClick={handleZoomIn}
-                disabled={zoomScale >= 3}
-                className="p-1.5 md:p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-gold-primary/30 transition-all text-white disabled:opacity-30 disabled:pointer-events-none cursor-pointer text-xs"
-                title="Phóng to"
-              >
-                ➕
+              <button type="button" onClick={() => updateZoomAndOffset(zoomScale + 0.5)} disabled={zoomScale >= 3} className={iconButton} aria-label="Phóng to" title="Phóng to">
+                <ZoomIn className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
 
-              {/* Reset Zoom Button */}
               {zoomScale > 1 && (
-                <button
-                  onClick={handleResetZoom}
-                  className="p-1.5 md:p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 text-4xs md:text-xs font-semibold text-gold-light cursor-pointer transition-all"
-                >
-                  Reset
-                </button>
+                <>
+                  <button type="button" onClick={handleResetZoom} className={iconButton} aria-label="Đặt lại tỉ lệ" title="Đặt lại tỉ lệ">
+                    <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowDpad((v) => !v)}
+                    className={cn(iconButton, showDpad && 'border-gold text-gold')}
+                    aria-label={showDpad ? 'Ẩn bảng điều hướng' : 'Hiện bảng điều hướng'}
+                    title={showDpad ? 'Ẩn bảng điều hướng' : 'Hiện bảng điều hướng'}
+                  >
+                    <Compass className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </>
               )}
 
-              {/* Toggle D-pad Navigation keys */}
-              {zoomScale > 1 && (
-                <button
-                  onClick={() => setShowDpad(!showDpad)}
-                  className={`p-1.5 md:p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-gold-primary/30 transition-all text-white cursor-pointer text-xs ${
-                    showDpad ? 'text-gold-light border-gold-primary/40 bg-white/10' : ''
-                  }`}
-                  title={showDpad ? "Ẩn bộ điều hướng la bàn" : "Hiện bộ điều hướng la bàn"}
-                >
-                  🧭
-                </button>
-              )}
-
-              {/* Toggle Info Panel */}
               <button
-                onClick={() => setShowInfo(!showInfo)}
-                className={`p-1.5 md:p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 hover:border-gold-primary/30 transition-all text-white cursor-pointer text-xs ${
-                  showInfo ? 'text-gold-light border-gold-primary/40 bg-white/10' : ''
-                }`}
-                title={showInfo ? "Ẩn thông tin" : "Hiện thông tin"}
+                type="button"
+                onClick={() => setShowInfo((v) => !v)}
+                className={cn(iconButton, showInfo && 'border-gold text-gold')}
+                aria-label={showInfo ? 'Ẩn thông tin lá bài' : 'Hiện thông tin lá bài'}
+                aria-pressed={showInfo}
+                title={showInfo ? 'Ẩn thông tin' : 'Hiện thông tin'}
               >
-                {showInfo ? '🙈' : '📖'}
+                <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
 
-              {/* Close Button */}
               <button
+                type="button"
                 onClick={onClose}
-                className="p-1.5 md:p-2 rounded-lg bg-gold-primary hover:bg-gold-light text-bg-deep cursor-pointer transition-all shadow-[0_0_10px_var(--color-gold-glow)] font-bold text-4xs md:text-xs px-3 md:px-4"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-gold px-4 text-sm font-semibold text-bg transition-all hover:brightness-95"
+                aria-label="Đóng trình xem lá bài"
               >
-                Đóng
+                <X className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                <span className="hidden sm:inline">Đóng</span>
               </button>
             </div>
           </div>
 
-          {/* MAIN CONTAINER */}
-          <div className="flex-1 w-full pt-16 flex flex-col md:flex-row items-center justify-center p-4 md:p-6 overflow-hidden relative">
-            
+          {/* Main viewport */}
+          <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-4 md:flex-row md:p-6">
             {!singleCardOnly && (
               <button
+                type="button"
                 onClick={handlePrev}
-                className="absolute left-2 md:left-4 z-20 p-2.5 md:p-3.5 rounded-full bg-black/40 backdrop-blur-md border border-white/10 hover:bg-black/80 hover:border-gold-primary/40 text-white font-bold cursor-pointer transition-all shadow-xl active:scale-95"
+                aria-label="Lá bài trước"
                 title="Lá bài trước"
+                className="absolute left-2 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-ink backdrop-blur-md transition-colors hover:border-gold hover:text-gold md:left-4"
               >
-                ◀
+                <ChevronLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
 
-            {/* ART WORK VIEWPORT */}
             <div
               ref={containerRef}
-              className="flex-1 w-full h-full flex items-center justify-center overflow-hidden relative"
+              className="relative flex h-full w-full flex-1 items-center justify-center overflow-hidden"
               style={{ cursor: zoomScale > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default' }}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
@@ -359,7 +336,7 @@ export default function CardInspector({ card, isOpen, onClose, singleCardOnly = 
                 animate={{ scale: zoomScale, x: panOffset.x, y: panOffset.y }}
                 transition={isDragging ? { type: 'tween', duration: 0 } : { type: 'spring', damping: 25, stiffness: 150 }}
                 onDoubleClick={handleDoubleClick}
-                className="relative max-h-[70vh] md:max-h-[82vh] aspect-[1501/2553] h-[65vh] md:h-[80vh] rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_0_40px_rgba(0,0,0,0.85)] select-none"
+                className="relative aspect-[1501/2553] h-[64vh] max-h-[70vh] select-none overflow-hidden rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.65)] md:h-[80vh] md:max-h-[82vh] md:rounded-3xl"
               >
                 <Image
                   src={currentCard.imagePath}
@@ -372,168 +349,125 @@ export default function CardInspector({ card, isOpen, onClose, singleCardOnly = 
                 />
               </motion.div>
 
-              {/* JOYSTICK / NAVIGATION COMPASS */}
+              {/* Pan controls when zoomed */}
               <AnimatePresence>
                 {zoomScale > 1 && showDpad && (
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
+                    initial={{ opacity: 0, scale: 0.85 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    className={`absolute z-40 flex flex-col items-center gap-2 select-none transition-all duration-300 ${
-                      isMobile 
-                        ? (showInfo ? 'bottom-[42vh] left-4 scale-90' : 'bottom-20 left-4 scale-90') 
-                        : 'bottom-6 left-6'
-                    }`}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    className={cn(
+                      'absolute z-40 flex flex-col items-center',
+                      isMobile ? 'bottom-6 left-4' : 'bottom-6 left-6',
+                    )}
                   >
-                    <div className="w-28 h-28 rounded-full bg-black/75 backdrop-blur-md border border-gold-primary/30 relative shadow-2xl flex items-center justify-center">
-                      <div className="absolute inset-2 border border-dashed border-gold-primary/10 rounded-full pointer-events-none" />
-                      
-                      {/* Up Arrow (Moves image down to reveal top) */}
-                      <button
-                        type="button"
-                        onClick={panUp}
-                        className="absolute top-1.5 left-1/2 -translate-x-1/2 w-8 h-8 flex items-center justify-center text-gold-light hover:text-white hover:scale-115 active:scale-90 transition-all cursor-pointer text-sm"
-                        title="Di chuyển lên trên"
-                      >
-                        ▲
+                    <div className="relative flex h-28 w-28 items-center justify-center rounded-full border border-gold/30 bg-black/70 shadow-2xl backdrop-blur-md">
+                      <div className="pointer-events-none absolute inset-2 rounded-full border border-dashed border-gold/20" />
+                      <button type="button" onClick={panUp} className="absolute left-1/2 top-1.5 inline-flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-ink hover:text-gold" aria-label="Di chuyển lên" title="Di chuyển lên">
+                        <ArrowUp className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </button>
-
-                      {/* Down Arrow (Moves image up to reveal bottom) */}
-                      <button
-                        type="button"
-                        onClick={panDown}
-                        className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-8 h-8 flex items-center justify-center text-gold-light hover:text-white hover:scale-115 active:scale-90 transition-all cursor-pointer text-sm"
-                        title="Di chuyển xuống dưới"
-                      >
-                        ▼
+                      <button type="button" onClick={panDown} className="absolute bottom-1.5 left-1/2 inline-flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full text-ink hover:text-gold" aria-label="Di chuyển xuống" title="Di chuyển xuống">
+                        <ArrowDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </button>
-
-                      {/* Left Arrow (Moves image right to reveal left side) */}
-                      <button
-                        type="button"
-                        onClick={panLeft}
-                        className="absolute left-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-gold-light hover:text-white hover:scale-115 active:scale-90 transition-all cursor-pointer text-sm"
-                        title="Di chuyển sang trái"
-                      >
-                        ◀
+                      <button type="button" onClick={panLeft} className="absolute left-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ink hover:text-gold" aria-label="Di chuyển sang trái" title="Di chuyển sang trái">
+                        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </button>
-
-                      {/* Right Arrow (Moves image left to reveal right side) */}
-                      <button
-                        type="button"
-                        onClick={panRight}
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-gold-light hover:text-white hover:scale-115 active:scale-90 transition-all cursor-pointer text-sm"
-                        title="Di chuyển sang phải"
-                      >
-                        ▶
+                      <button type="button" onClick={panRight} className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ink hover:text-gold" aria-label="Di chuyển sang phải" title="Di chuyển sang phải">
+                        <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </button>
-
-                      {/* Center Reset button */}
                       <button
                         type="button"
                         onClick={() => setPanOffset({ x: 0, y: 0 })}
-                        className="w-10 h-10 rounded-full bg-gold-primary/20 hover:bg-gold-primary border border-gold-primary/45 text-gold-light hover:text-bg-deep flex flex-col items-center justify-center text-[7px] font-sans font-bold transition-all cursor-pointer shadow-inner leading-none gap-0.5"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 bg-gold/20 text-gold transition-colors hover:bg-gold hover:text-bg"
+                        aria-label="Căn giữa hình ảnh"
                         title="Căn giữa hình ảnh"
                       >
-                        <span>RESET</span>
-                        <span>🎯</span>
+                        <Crosshair className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
+
             {!singleCardOnly && (
               <button
+                type="button"
                 onClick={handleNext}
-                className="absolute right-2 md:right-4 z-20 p-2.5 md:p-3.5 rounded-full bg-black/40 backdrop-blur-md border border-white/10 hover:bg-black/80 hover:border-gold-primary/40 text-white font-bold cursor-pointer transition-all shadow-xl active:scale-95"
+                aria-label="Lá bài kế tiếp"
                 title="Lá bài kế tiếp"
+                className="absolute right-2 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-ink backdrop-blur-md transition-colors hover:border-gold hover:text-gold md:right-4"
               >
-                ▶
+                <ChevronRight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
 
-            {/* SIDE PANEL: INFO OVERLAY (Optimized for both Desktop & Mobile Drawers) */}
+            {/* Info side panel */}
             <AnimatePresence>
               {showInfo && (
-                <motion.div
+                <motion.aside
                   initial={isMobile ? { y: 300, opacity: 0 } : { x: 300, opacity: 0 }}
                   animate={isMobile ? { y: 0, opacity: 1 } : { x: 0, opacity: 1 }}
                   exit={isMobile ? { y: 300, opacity: 0 } : { x: 300, opacity: 0 }}
-                  className="w-full md:w-80 max-h-[40vh] md:max-h-[80vh] md:h-[80vh] bg-bg-surface/90 backdrop-blur-xl border border-white/10 rounded-t-2xl md:rounded-3xl p-4 md:p-5 md:ml-6 flex flex-col gap-3 overflow-y-auto text-sm text-text-primary z-20 shadow-2xl absolute bottom-0 left-0 right-0 md:relative md:bottom-auto md:left-auto md:right-auto"
+                  className="absolute bottom-0 left-0 right-0 z-30 flex max-h-[44vh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl border border-line bg-surface p-4 text-sm text-ink shadow-2xl md:relative md:bottom-auto md:left-auto md:right-auto md:ml-6 md:h-[80vh] md:max-h-[80vh] md:w-80 md:rounded-3xl md:p-5"
                 >
-                  {/* Close panel button for Mobile */}
                   {isMobile && (
-                    <div className="w-12 h-1.5 bg-white/20 rounded-full mx-auto mb-1 flex-shrink-0" onClick={() => setShowInfo(false)} />
+                    <button
+                      type="button"
+                      onClick={() => setShowInfo(false)}
+                      aria-label="Đóng bảng thông tin"
+                      className="mx-auto mb-1 h-1.5 w-12 shrink-0 rounded-full bg-line-strong"
+                    />
                   )}
 
-                  <div className="border-b border-gold-primary/10 pb-2.5 flex justify-between items-start">
+                  <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
                     <div>
-                      <h4 className="font-cinzel text-sm md:text-lg font-bold text-gold-light">
-                        {currentCard.nameVi}
-                      </h4>
-                      <p className="text-4xs md:text-xs text-text-secondary italic">
-                        {currentCard.nameEn}
-                      </p>
+                      <h3 className="font-display text-lg font-bold text-ink">{currentCard.nameVi}</h3>
+                      <p className="text-xs italic text-ink-secondary">{currentCard.nameEn}</p>
                     </div>
-                    <span className="text-4xs font-semibold px-2 py-0.5 rounded bg-gold-primary/10 text-gold-light border border-gold-primary/20 uppercase tracking-widest font-sans">
+                    <span className="rounded-full border border-gold/30 bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-gold">
                       #{currentCard.id}
                     </span>
                   </div>
 
-                  {/* Keywords */}
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {currentCard.keywordsVi.map((kw, idx) => (
-                      <span
-                        key={idx}
-                        className="text-4xs font-semibold px-2 py-0.5 rounded bg-white/5 text-text-secondary border border-white/5 uppercase"
-                      >
-                        #{kw}
+                      <span key={idx} className="rounded-full border border-line bg-bg px-2.5 py-0.5 text-xs text-ink-secondary">
+                        {kw}
                       </span>
                     ))}
                   </div>
 
-                  {/* Meaning Upright */}
-                  <div className="bg-[#2d6a4f]/5 border border-[#2d6a4f]/20 rounded-xl p-2.5 md:p-3 flex flex-col gap-0.5 font-lora">
-                    <h5 className="font-sans font-bold text-4xs uppercase tracking-widest text-green-400 flex items-center gap-1">
-                      ✦ Ý Nghĩa Chiều Xuôi
-                    </h5>
-                    <p className="text-3xs md:text-xs leading-relaxed text-text-primary/90">
-                      {currentCard.meaningUpright}
-                    </p>
+                  <div className="flex flex-col gap-1 rounded-2xl border border-forest/30 bg-forest/5 p-3.5">
+                    <h4 className="font-sans text-xs font-semibold text-forest">Ý nghĩa chiều xuôi</h4>
+                    <p className="font-lora text-sm leading-relaxed text-ink">{currentCard.meaningUpright}</p>
                   </div>
 
-                  {/* Meaning Reversed */}
-                  <div className="bg-[#e76f51]/5 border border-[#e76f51]/20 rounded-xl p-2.5 md:p-3 flex flex-col gap-0.5 font-lora">
-                    <h5 className="font-sans font-bold text-4xs uppercase tracking-widest text-gold-dark flex items-center gap-1">
-                      ↩ Ý Nghĩa Chiều Ngược
-                    </h5>
-                    <p className="text-3xs md:text-xs leading-relaxed text-text-primary/90">
-                      {currentCard.meaningReversed}
-                    </p>
+                  <div className="flex flex-col gap-1 rounded-2xl border border-terracotta/30 bg-terracotta/5 p-3.5">
+                    <h4 className="font-sans text-xs font-semibold text-terracotta">Ý nghĩa chiều ngược</h4>
+                    <p className="font-lora text-sm leading-relaxed text-ink">{currentCard.meaningReversed}</p>
                   </div>
 
-                  {/* Quick Usage Tip */}
-                  <div className="mt-auto border-t border-white/5 pt-2 text-4xs text-text-secondary/40 font-lora italic text-center hidden md:block">
+                  <p className="mt-auto hidden border-t border-line pt-3 text-center font-lora text-xs italic text-ink-muted md:block">
                     {singleCardOnly
-                      ? 'Cuộn chuột hoặc nhấp đúp để phóng to. Khi phóng to, nhấp kéo hoặc sử dụng bộ điều hướng để di chuyển ảnh.'
-                      : 'Cuộn chuột hoặc nhấp đúp để phóng to. Nhấp kéo hoặc sử dụng bộ điều hướng để di chuyển. Vuốt màn hình để chuyển bài.'}
-                  </div>
-                </motion.div>
+                      ? 'Cuộn chuột hoặc nhấp đúp để phóng to. Khi phóng to, kéo ảnh hoặc dùng bảng điều hướng.'
+                      : 'Cuộn chuột hoặc nhấp đúp để phóng to. Kéo ảnh hoặc dùng bảng điều hướng. Vuốt ngang để chuyển lá.'}
+                  </p>
+                </motion.aside>
               )}
             </AnimatePresence>
           </div>
 
-          {/* MOBILE TOGGLE OVERLAY */}
+          {/* Mobile toggle when info hidden */}
           {isMobile && !showInfo && (
-            <motion.button
-              initial={{ y: 50, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
+            <button
+              type="button"
               onClick={() => setShowInfo(true)}
-              className="mb-4 z-30 px-4 py-2 rounded-full bg-black/60 backdrop-blur-md border border-gold-primary/30 text-gold-light text-2xs font-sans font-bold uppercase tracking-wider flex items-center gap-1 shadow-lg active:scale-95"
+              className="absolute bottom-5 left-1/2 z-30 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-gold/40 bg-black/70 px-4 py-2.5 text-sm font-semibold text-gold shadow-lg backdrop-blur-md"
             >
-              📖 Xem chi tiết ý nghĩa
-            </motion.button>
+              <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              Xem ý nghĩa
+            </button>
           )}
         </motion.div>
       )}

@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { ArrowLeft, BookOpen, Grid3x3, LayoutGrid, Plus, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import TarotCard from '@/components/TarotCard';
 import { StudioDealtCard } from '@/components/ReaderGrimoire';
 import { readerAudio } from '@/lib/reader-audio';
@@ -66,26 +67,32 @@ function ReaderStudioDesk({
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col justify-between bg-[#150d08] select-none font-serif">
       {/* Ghibli Ambient Layer 1: Warm Wood Desk & Perspective Filter */}
-      <div 
+      <div
         className="absolute inset-0 z-0 pointer-events-none"
         style={{
           background: 'radial-gradient(ellipse at 50% 30%, #3d2618 0%, #24140b 50%, #0d0704 100%)',
         }}
       >
         {/* Fine Wood Grain Lines */}
-        <div 
+        <div
           className="absolute inset-0 opacity-15"
           style={{
-            backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0px, transparent 1px, transparent 12px)',
+            backgroundImage:
+              'repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0px, transparent 1px, transparent 12px)',
           }}
         />
 
         {/* Ambient Candle Glow (Left & Right top lights) */}
-        <div className={`absolute top-4 left-12 w-64 h-64 rounded-full bg-[#f4a261]/15 blur-3xl ${shouldReduceMotion ? '' : 'animate-pulse'}`} />
-        <div className={`absolute top-4 right-12 w-64 h-64 rounded-full bg-[#e76f51]/15 blur-3xl ${shouldReduceMotion ? '' : 'animate-pulse'}`} style={{ animationDelay: '1s' }} />
+        <div
+          className={`absolute top-4 left-12 w-64 h-64 rounded-full bg-[var(--gold)]/15 blur-3xl ${shouldReduceMotion ? '' : 'animate-pulse'}`}
+        />
+        <div
+          className={`absolute top-4 right-12 w-64 h-64 rounded-full bg-[var(--terracotta)]/15 blur-3xl ${shouldReduceMotion ? '' : 'animate-pulse'}`}
+          style={{ animationDelay: '1s' }}
+        />
 
         {/* Center Velvet Tablecloth (Spread Mat) */}
-        <div className="absolute top-[12%] left-1/2 -translate-x-1/2 w-[92%] max-w-[1100px] h-[74%] rounded-3xl border-2 border-[#d4af37]/30 bg-[#281216]/80 shadow-[inset_0_0_80px_rgba(0,0,0,0.85),0_0_40px_rgba(0,0,0,0.6)] backdrop-blur-sm" />
+        <div className="absolute top-[12%] left-1/2 -translate-x-1/2 w-[92%] max-w-[1100px] h-[74%] rounded-3xl border-2 border-[var(--gold)]/30 bg-[var(--surface)]/80 shadow-[inset_0_0_80px_rgba(0,0,0,0.85),0_0_40px_rgba(0,0,0,0.6)] backdrop-blur-sm" />
       </div>
 
       {/* Top Controls Bar */}
@@ -93,10 +100,12 @@ function ReaderStudioDesk({
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <Link
             href="/reading"
-            className="px-3 py-1.5 rounded-xl bg-black/50 hover:bg-[#d4af37]/20 border border-[#d4af37]/35 text-[#e6c594] text-xs font-sans font-bold transition-all cursor-pointer shadow-md active:scale-95 flex items-center gap-1.5 backdrop-blur-md"
+            className="px-3 py-1.5 rounded-xl bg-black/50 hover:bg-[var(--gold)]/20 border border-[var(--gold)]/35 text-[var(--gold-bright)] text-xs font-sans font-bold transition-all cursor-pointer shadow-md active:scale-95 flex items-center gap-1.5 backdrop-blur-md"
             title="Quay lại danh sách chế độ trải bài"
           >
-            <span>⬅️</span>
+            <span>
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </span>
             <span>Thoát</span>
           </Link>
 
@@ -109,8 +118,8 @@ function ReaderStudioDesk({
                   key={desk.id}
                   className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-sans font-bold transition-all border shadow-sm ${
                     isActive
-                      ? 'bg-[#d4af37]/25 border-[#d4af37] text-[#e6c594]'
-                      : 'bg-black/40 border-[#d4af37]/20 text-[#a38a6d] hover:border-[#d4af37]/45 hover:text-[#e6c594]'
+                      ? 'bg-[var(--gold)]/25 border-[var(--gold)] text-[var(--gold-bright)]'
+                      : 'bg-black/40 border-[var(--gold)]/20 text-[var(--ink-secondary)] hover:border-[var(--gold)]/45 hover:text-[var(--gold-bright)]'
                   }`}
                 >
                   <button
@@ -120,9 +129,11 @@ function ReaderStudioDesk({
                     }}
                     className="cursor-pointer flex items-center gap-1 whitespace-nowrap"
                   >
-                    <span>🎴</span>
+                    <span>
+                      <LayoutGrid className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    </span>
                     <span>{desk.deskName}</span>
-                    <span className="text-[10px] opacity-75">({desk.cardCount}/13)</span>
+                    <span className="text-xs opacity-75">({desk.cardCount}/13)</span>
                   </button>
 
                   {desks.length > 1 && onDeleteDesk && (
@@ -131,10 +142,10 @@ function ReaderStudioDesk({
                         e.stopPropagation();
                         onDeleteDesk(desk.id);
                       }}
-                      className="ml-1 text-[10px] text-red-400/70 hover:text-red-400 px-1 cursor-pointer"
+                      className="ml-1 text-xs text-red-400/70 hover:text-red-400 px-1 cursor-pointer"
                       title="Xóa bàn này"
                     >
-                      ✕
+                      <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -146,25 +157,29 @@ function ReaderStudioDesk({
                 readerAudio.playPageTurn();
                 onCreateNewDesk();
               }}
-              className="px-2.5 py-1 rounded-xl bg-[#d4af37]/20 hover:bg-[#d4af37]/40 border border-[#d4af37]/50 text-[#e6c594] text-xs font-sans font-bold transition-all cursor-pointer whitespace-nowrap active:scale-95 shadow-md flex items-center gap-1"
+              className="px-2.5 py-1 rounded-xl bg-[var(--gold)]/20 hover:bg-[var(--gold)]/40 border border-[var(--gold)]/50 text-[var(--gold-bright)] text-xs font-sans font-bold transition-all cursor-pointer whitespace-nowrap active:scale-95 shadow-md flex items-center gap-1"
               title="Tạo Bàn Trải Bài Mới (Tối đa 13 lá bài/bàn)"
             >
-              <span>➕</span>
+              <span>
+                <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </span>
               <span>Bàn Mới</span>
             </button>
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#281b12]/80 border border-[#d4af37]/35 text-[#e6c594] text-xs font-sans font-bold shadow-lg backdrop-blur-md">
-            <span>📜 Sơ Đồ:</span>
-            <span className="text-[#fdf0d5]">{activePresetName}</span>
+          <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--surface-raised)]/80 border border-[var(--gold)]/35 text-[var(--gold-bright)] text-xs font-sans font-bold shadow-lg backdrop-blur-md">
+            <span>
+              <BookOpen className="inline h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" /> Sơ Đồ:
+            </span>
+            <span className="text-[var(--ink)]">{activePresetName}</span>
           </div>
 
           <button
             onClick={onOpenLayoutMenu}
-            className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-[#d4af37]/20 border border-[#d4af37]/30 text-[#e6c594] text-xs font-sans font-bold transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap"
+            className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-[var(--gold)]/20 border border-[var(--gold)]/30 text-[var(--gold-bright)] text-xs font-sans font-bold transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap"
             title="Đổi sơ đồ bài"
           >
-            📐 Đổi Sơ Đồ
+            <Grid3x3 className="inline h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" /> Đổi Sơ Đồ
           </button>
         </div>
 
@@ -172,27 +187,33 @@ function ReaderStudioDesk({
           {/* Sound Mute Toggle */}
           <button
             onClick={onToggleMute}
-            className="p-2 rounded-xl bg-[#281b12]/80 border border-[#d4af37]/35 text-[#e6c594] hover:border-[#d4af37] text-xs transition-all cursor-pointer shadow-lg backdrop-blur-md"
+            className="p-2 rounded-xl bg-[var(--surface-raised)]/80 border border-[var(--gold)]/35 text-[var(--gold-bright)] hover:border-[var(--gold)] text-xs transition-all cursor-pointer shadow-lg backdrop-blur-md"
             title={isMuted ? 'Mở âm thanh' : 'Tắt âm thanh'}
           >
-            {isMuted ? '🔇' : '🔊'}
+            {isMuted ? (
+              <VolumeX className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Volume2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            )}
           </button>
 
           {/* Clear Desk */}
           <button
             onClick={onClearDesk}
-            className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-red-900/40 border border-[#d4af37]/30 text-[#e6c594] hover:text-red-300 text-xs font-sans font-bold transition-all cursor-pointer shadow-md active:scale-95"
+            className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-red-900/40 border border-[var(--gold)]/30 text-[var(--gold-bright)] hover:text-red-300 text-xs font-sans font-bold transition-all cursor-pointer shadow-md active:scale-95"
             title="Thu bài làm quẻ mới"
           >
-            🧹 Thu Bài
+            <RotateCcw className="inline h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" /> Thu Bài
           </button>
 
           {/* Grimoire Open Button */}
           <button
             onClick={onOpenGrimoire}
-            className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#d4af37]/30 to-[#b89f80]/30 border border-[#d4af37] text-[#fdf0d5] text-xs font-sans font-bold uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:scale-105 active:scale-95 flex items-center gap-1.5"
+            className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[var(--gold)]/30 to-[var(--ink-secondary)]/30 border border-[var(--gold)] text-[var(--ink)] text-xs font-sans font-bold uppercase tracking-wider transition-all cursor-pointer shadow-[0_0_15px_rgba(212,175,55,0.3)] hover:scale-105 active:scale-95 flex items-center gap-1.5"
           >
-            <span>📜</span>
+            <span>
+              <BookOpen className="inline h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+            </span>
             <span>Sổ Ghi Chép</span>
           </button>
         </div>
@@ -213,16 +234,16 @@ function ReaderStudioDesk({
                 }}
                 className={`absolute w-[105px] h-[178px] -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 border-dashed flex flex-col items-center justify-center p-2 text-center transition-all ${
                   isFilled
-                    ? 'border-[#d4af37]/15 bg-transparent'
-                    : `border-[#d4af37]/45 bg-[#d4af37]/5 shadow-[0_0_15px_rgba(212,175,55,0.15)] ${shouldReduceMotion ? '' : 'animate-pulse'}`
+                    ? 'border-[var(--gold)]/15 bg-transparent'
+                    : `border-[var(--gold)]/45 bg-[var(--gold)]/5 shadow-[0_0_15px_rgba(212,175,55,0.15)] ${shouldReduceMotion ? '' : 'animate-pulse'}`
                 }`}
               >
                 {!isFilled && (
                   <>
-                    <span className="text-[10px] text-[#e6c594] font-sans font-bold uppercase tracking-wider">
+                    <span className="text-xs text-[var(--gold-bright)] font-sans font-bold uppercase tracking-wider">
                       #{sIdx + 1}
                     </span>
-                    <span className="text-[9px] text-[#b89f80] font-sans mt-0.5 line-clamp-2">
+                    <span className="text-xs text-[var(--ink-secondary)] font-sans mt-0.5 line-clamp-2">
                       {slot.positionName}
                     </span>
                   </>
@@ -253,7 +274,9 @@ function ReaderStudioDesk({
                     opacity: 1,
                   }}
                   exit={{ scale: 0.1, opacity: 0 }}
-                  transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', damping: 20, stiffness: 200 }}
+                  transition={
+                    shouldReduceMotion ? { duration: 0 } : { type: 'spring', damping: 20, stiffness: 200 }
+                  }
                   onClick={(e) => {
                     e.stopPropagation();
                     onSelectCard(card.id);
@@ -288,8 +311,11 @@ function ReaderStudioDesk({
                     </div>
 
                     {/* Position Label Badge — positioned below card, never overlaps */}
-                    <div className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap pointer-events-none" style={{ top: 'calc(100% + 6px)' }}>
-                      <span className="px-2 py-0.5 rounded bg-black/80 border border-[#d4af37]/40 text-[#e6c594] text-[9px] font-sans font-bold uppercase shadow-md">
+                    <div
+                      className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap pointer-events-none"
+                      style={{ top: 'calc(100% + 6px)' }}
+                    >
+                      <span className="px-2 py-0.5 rounded bg-black/80 border border-[var(--gold)]/40 text-[var(--gold-bright)] text-xs font-sans font-bold uppercase shadow-md">
                         #{card.pickOrder} · {card.positionName}
                       </span>
                     </div>

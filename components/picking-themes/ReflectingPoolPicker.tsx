@@ -213,7 +213,7 @@ export default function ReflectingPoolPicker({
 
       {/* Help text at the bottom */}
       <div className="absolute bottom-2 left-0 right-0 text-center pointer-events-none z-30 select-none">
-        <p className="text-[10px] md:text-xs text-text-secondary/50 font-lora italic leading-none">
+        <p className="text-xs md:text-xs text-text-secondary/50 font-lora italic leading-none">
           Cuộn ngang dòng nước trôi và chạm vào một lá bài để rút bài...
         </p>
       </div>

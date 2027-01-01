@@ -1,225 +1,170 @@
 'use client';
 
-import React, { Suspense, useState, useMemo, useEffect, useCallback } from 'react';
+import React, { Suspense, useState, useMemo, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { getDeck } from '@/lib/deck-registry';
+import { Layers } from 'lucide-react';
+import { getAllDecks, getDeck } from '@/lib/deck-registry';
 import FilterBar from '@/components/FilterBar';
 import CardGrid from '@/components/CardGrid';
-import { useApiKey } from '@/components/ApiKeyProvider';
+import AppFooter from '@/components/layout/AppFooter';
+import { cn } from '@/lib/cn';
 
-const VALID_DECK_IDS = ['rws', 'thoth', 'marseille', 'lenormand', 'lightseer', 'modernwitch', 'yolo', 'kittycorn', 'moonlightsenshi'];
+const VALID_DECK_IDS = [
+  'rws',
+  'thoth',
+  'marseille',
+  'lenormand',
+  'lightseer',
+  'modernwitch',
+  'yolo',
+  'kittycorn',
+  'moonlightsenshi',
+];
 
 export default function CardsGalleryPage() {
   return (
-    <Suspense fallback={
-      <div className="flex-1 w-full flex items-center justify-center py-20">
-        <span className="text-gold-light text-sm font-lora italic animate-pulse">Đang tải thư viện bài... 🐱✨</span>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex flex-1 items-center justify-center py-24">
+          <span className="text-sm text-ink-secondary">Đang tải thư viện bài…</span>
+        </div>
+      }
+    >
       <CardsGallery />
     </Suspense>
   );
 }
 
 function CardsGallery() {
-  const { setBackgroundTheme } = useApiKey();
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  // Read initial deck from URL query param ?deck=
   const initialDeck = searchParams.get('deck');
   const [selectedDeckId, setSelectedDeckId] = useState<string>(
-    initialDeck && VALID_DECK_IDS.includes(initialDeck) ? initialDeck : 'rws'
+    initialDeck && VALID_DECK_IDS.includes(initialDeck) ? initialDeck : 'rws',
   );
   const [activeArcana, setActiveArcana] = useState<'all' | 'major' | 'minor'>('all');
   const [activeSuit, setActiveSuit] = useState<'all' | 'wands' | 'cups' | 'swords' | 'pentacles'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Sync URL when deck changes via tab click
-  const handleDeckChange = useCallback((deckId: string) => {
-    setSelectedDeckId(deckId);
-    // Update URL without full navigation so browser back button works
-    const newUrl = deckId === 'rws' ? '/cards' : `/cards?deck=${deckId}`;
-    router.replace(newUrl, { scroll: false });
-  }, [router]);
-
+  const decks = useMemo(() => getAllDecks(), []);
   const deckProvider = useMemo(() => getDeck(selectedDeckId), [selectedDeckId]);
 
-  useEffect(() => {
-    setBackgroundTheme('mystic-night');
-  }, [setBackgroundTheme]);
+  const handleDeckChange = useCallback(
+    (deckId: string) => {
+      setSelectedDeckId(deckId);
+      setActiveArcana('all');
+      setActiveSuit('all');
+      setSearchQuery('');
+      const newUrl = deckId === 'rws' ? '/cards' : `/cards?deck=${deckId}`;
+      router.replace(newUrl, { scroll: false });
+    },
+    [router],
+  );
 
-  // Handle Arcana change and reset suit if necessary
   const handleArcanaChange = (arcana: 'all' | 'major' | 'minor') => {
     setActiveArcana(arcana);
-    if (arcana === 'major') {
-      setActiveSuit('all');
-    }
+    if (arcana === 'major') setActiveSuit('all');
   };
 
-  // Perform filtering based on state
+  const handleReset = () => {
+    setActiveArcana('all');
+    setActiveSuit('all');
+    setSearchQuery('');
+  };
+
   const filteredCards = useMemo(() => {
     return deckProvider.cards.filter((card) => {
-      // 1. Filter by Arcana
-      if (activeArcana !== 'all' && card.arcana !== activeArcana) {
-        return false;
-      }
+      if (activeArcana !== 'all' && card.arcana !== activeArcana) return false;
+      if (activeSuit !== 'all' && card.suit !== activeSuit) return false;
 
-      // 2. Filter by Suit
-      if (activeSuit !== 'all' && card.suit !== activeSuit) {
-        return false;
-      }
-
-      // 3. Search query matching
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim();
         const matchVi = card.nameVi.toLowerCase().includes(query);
         const matchEn = card.nameEn.toLowerCase().includes(query);
         const matchKeywords = card.keywordsVi.some((k) => k.toLowerCase().includes(query));
         const matchSuit = card.suit?.toLowerCase().includes(query) || false;
-        
         return matchVi || matchEn || matchKeywords || matchSuit;
       }
-
       return true;
     });
   }, [deckProvider, activeArcana, activeSuit, searchQuery]);
 
+  const isLenormand = selectedDeckId === 'lenormand';
+
   return (
-    <div className="flex-1 w-full bg-transparent py-8 px-4 sm:px-6 lg:px-8 select-none">
-      <div className="max-w-7xl mx-auto flex flex-col gap-6">
-        
-        {/* Gallery Title & Header */}
-        <div className="text-center md:text-left flex flex-col md:flex-row justify-between items-center gap-4 border-b border-gold-primary/10 pb-5">
-          <div className="flex flex-col gap-1.5">
-            <h1 className="font-cinzel text-2xl md:text-3xl font-extrabold text-gold-primary tracking-wider drop-shadow-[0_0_8px_var(--color-gold-glow)]">
-              Thư Viện Bài {deckProvider.info.nameVi}
+    <div className="flex flex-1 flex-col">
+      <div className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        {/* Header */}
+        <div className="flex flex-col gap-4 border-b border-line pb-7 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="eyebrow">Thư viện</span>
+            <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+              {deckProvider.info.nameVi}
             </h1>
-            <p className="font-lora text-xs md:text-sm text-text-secondary italic">
-              {selectedDeckId === 'rws' 
-                ? 'Tra cứu thông tin, từ khóa và ý nghĩa hai chiều xuôi - ngược của 78 lá bài Tarot kinh điển RWS.' 
-                : selectedDeckId === 'thoth'
-                ? 'Tra cứu thông tin, ý nghĩa huyền học và từ khóa của 78 lá bài Thoth Tarot theo truyền thống Thelema.'
-                : 'Tra cứu thông tin, ý nghĩa lịch sử khắc gỗ và từ khóa của 78 lá bài Tarot de Marseille cổ điển thế kỷ 18.'}
+            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-secondary">
+              {deckProvider.info.descriptionVi}
             </p>
           </div>
-          
-          {/* Card Counter Badge */}
-          <div className="px-4 py-1.5 rounded-full bg-bg-surface border border-gold-primary/30 text-gold-light text-xs font-sans font-bold tracking-widest uppercase shadow-[0_0_10px_rgba(244,162,97,0.1)]">
-            Hiển thị: {filteredCards.length} / 78 Lá
+          <div className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-secondary shadow-sm">
+            <Layers className="h-4 w-4 text-gold" strokeWidth={1.75} aria-hidden="true" />
+            {filteredCards.length} / {deckProvider.cards.length} lá
           </div>
         </div>
 
-        {/* Deck Switcher Tabs */}
-        <div className="flex flex-wrap gap-2 justify-center md:justify-start font-sans select-none">
-          <button
-            onClick={() => handleDeckChange('rws')}
-            className={`px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              selectedDeckId === 'rws'
-                ? 'bg-gold-primary text-bg-deep border-gold-light shadow-[0_0_10px_rgba(244,162,97,0.2)] font-extrabold'
-                : 'bg-bg-surface/60 text-text-secondary border-gold-primary/10 hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            🔮 Rider-Waite-Smith
-          </button>
-          <button
-            onClick={() => handleDeckChange('thoth')}
-            className={`px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              selectedDeckId === 'thoth'
-                ? 'bg-gold-primary text-bg-deep border-gold-light shadow-[0_0_10px_rgba(244,162,97,0.2)] font-extrabold'
-                : 'bg-bg-surface/60 text-text-secondary border-gold-primary/10 hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            🦅 Thoth Tarot
-          </button>
-           <button
-            onClick={() => handleDeckChange('marseille')}
-            className={`px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              selectedDeckId === 'marseille'
-                ? 'bg-gold-primary text-bg-deep border-gold-light shadow-[0_0_10px_rgba(244,162,97,0.2)] font-extrabold'
-                : 'bg-bg-surface/60 text-text-secondary border-gold-primary/10 hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            ⚜️ Marseille Tarot
-          </button>
-          <button
-            onClick={() => handleDeckChange('lenormand')}
-            className={`px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              selectedDeckId === 'lenormand'
-                ? 'bg-gold-primary text-bg-deep border-gold-light shadow-[0_0_10px_rgba(244,162,97,0.2)] font-extrabold'
-                : 'bg-bg-surface/60 text-text-secondary border-gold-primary/10 hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            🌿 Lenormand Oracle
-          </button>
-          <button
-            onClick={() => handleDeckChange('lightseer')}
-            className={`px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              selectedDeckId === 'lightseer'
-                ? 'bg-gold-primary text-bg-deep border-gold-light shadow-[0_0_10px_rgba(244,162,97,0.2)] font-extrabold'
-                : 'bg-bg-surface/60 text-text-secondary border-gold-primary/10 hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            ☀️ Light Seer's
-          </button>
-          <button
-            onClick={() => handleDeckChange('modernwitch')}
-            className={`px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              selectedDeckId === 'modernwitch'
-                ? 'bg-gold-primary text-bg-deep border-gold-light shadow-[0_0_10px_rgba(244,162,97,0.2)] font-extrabold'
-                : 'bg-bg-surface/60 text-text-secondary border-gold-primary/10 hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            🧹 Modern Witch
-          </button>
-          <button
-            onClick={() => handleDeckChange('yolo')}
-            className={`px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              selectedDeckId === 'yolo'
-                ? 'bg-gold-primary text-bg-deep border-gold-light shadow-[0_0_10px_rgba(244,162,97,0.2)] font-extrabold'
-                : 'bg-bg-surface/60 text-text-secondary border-gold-primary/10 hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            😎 YOLO
-          </button>
-          <button
-            onClick={() => handleDeckChange('kittycorn')}
-            className={`px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              selectedDeckId === 'kittycorn'
-                ? 'bg-gold-primary text-bg-deep border-gold-light shadow-[0_0_10px_rgba(244,162,97,0.2)] font-extrabold'
-                : 'bg-bg-surface/60 text-text-secondary border-gold-primary/10 hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            🦄 Kittycorn
-          </button>
-          <button
-            onClick={() => handleDeckChange('moonlightsenshi')}
-            className={`px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              selectedDeckId === 'moonlightsenshi'
-                ? 'bg-gold-primary text-bg-deep border-gold-light shadow-[0_0_10px_rgba(244,162,97,0.2)] font-extrabold'
-                : 'bg-bg-surface/60 text-text-secondary border-gold-primary/10 hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            🌙 Sailor Moon
-          </button>
+        {/* Deck switcher */}
+        <div className="mt-6" role="group" aria-label="Chọn bộ bài">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 no-scrollbar">
+            {decks.map((deck) => {
+              const active = deck.id === selectedDeckId;
+              return (
+                <button
+                  key={deck.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleDeckChange(deck.id)}
+                  className={cn(
+                    'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all',
+                    active
+                      ? 'border-gold bg-gold text-bg'
+                      : 'border-line bg-surface text-ink-secondary hover:border-gold/60 hover:text-ink',
+                  )}
+                >
+                  {deck.nameVi}
+                  <span className={cn('text-xs font-medium', active ? 'text-bg/75' : 'text-ink-muted')}>
+                    {deck.totalCards}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Filters */}
-        <FilterBar
-          activeArcana={activeArcana}
-          activeSuit={activeSuit}
-          searchQuery={searchQuery}
-          onArcanaChange={handleArcanaChange}
-          onSuitChange={setActiveSuit}
-          onSearchChange={setSearchQuery}
-          deckId={selectedDeckId}
-        />
-
-        {/* Card Grid List */}
-        <div className="mt-2 min-h-[40vh]">
-          <CardGrid cards={filteredCards} deckId={selectedDeckId} />
+        <div className="sticky top-16 z-30 -mx-4 mt-4 border-y border-line bg-[var(--glass)] px-4 py-4 backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border sm:px-5">
+          <FilterBar
+            activeArcana={activeArcana}
+            activeSuit={activeSuit}
+            searchQuery={searchQuery}
+            onArcanaChange={handleArcanaChange}
+            onSuitChange={setActiveSuit}
+            onSearchChange={setSearchQuery}
+            deckId={selectedDeckId}
+          />
         </div>
+
+        {/* Grid */}
+        <div className="mt-8">
+          <CardGrid cards={filteredCards} deckId={selectedDeckId} onReset={handleReset} />
+        </div>
+
+        {isLenormand && (
+          <p className="mt-8 text-center text-sm text-ink-secondary">
+            Bộ Lenormand có 36 lá, không chia Đại/Tiểu bí ẩn — chỉ cần tìm kiếm theo tên hoặc từ khóa.
+          </p>
+        )}
       </div>
+      <AppFooter />
     </div>
   );
 }

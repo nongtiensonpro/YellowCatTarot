@@ -121,7 +121,7 @@ export default function FallingPetalsPicker({
             </motion.div>
           ))}
         </div>
-        <p className="text-[10px] text-text-secondary/50 font-lora italic mt-4 text-center">
+        <p className="text-xs text-text-secondary/50 font-lora italic mt-4 text-center">
           Chọn một lá bài hoa anh đào từ bảng để tiếp tục...
         </p>
       </div>
@@ -143,7 +143,7 @@ export default function FallingPetalsPicker({
 
       {/* Wind Flow lines indicators */}
       <div className="absolute top-8 left-6 flex items-center gap-1.5 pointer-events-none opacity-40 z-10">
-        <span className="text-[10px] font-sans font-bold text-[#ff6b9d] tracking-widest">🌬️ DÒNG GIÓ THỔI</span>
+        <span className="text-xs font-sans font-bold text-[#ff6b9d] tracking-widest">🌬️ DÒNG GIÓ THỔI</span>
         <div className="w-16 h-[1px] bg-gradient-to-r from-[#ff6b9d] to-transparent" />
       </div>
 
@@ -188,7 +188,7 @@ export default function FallingPetalsPicker({
               >
                 {/* Tiny cherry mark on card back for falling petal theme */}
                 <CardBack className="border-[#ff6b9d]/30 group-hover:border-[#ff6b9d] transition-colors" />
-                <div className="absolute bottom-1 right-1 text-[8px]">🌸</div>
+                <div className="absolute bottom-1 right-1 text-xs">🌸</div>
               </motion.div>
             );
           })}
@@ -197,7 +197,7 @@ export default function FallingPetalsPicker({
 
       {/* Floating help text at the bottom */}
       <div className="absolute bottom-2 left-0 right-0 text-center pointer-events-none z-30 select-none">
-        <p className="text-[10px] md:text-xs text-text-secondary/50 font-lora italic leading-none">
+        <p className="text-xs md:text-xs text-text-secondary/50 font-lora italic leading-none">
           Chạm vào "cánh hoa lá bài" đang bay nhẹ để bắt lấy lá bài định mệnh...
         </p>
       </div>

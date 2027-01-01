@@ -2,10 +2,38 @@
 
 import React, { useMemo, useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowLeft,
+  Copy,
+  Grid3x3,
+  LayoutGrid,
+  Lock,
+  NotebookPen,
+  RotateCw,
+  Search,
+  Settings,
+  Shuffle,
+  Tag,
+  Trash2,
+  Type,
+  Unlock,
+  Wand2,
+  Map as MapIcon,
+  Maximize2,
+  ChevronUp,
+  X,
+  ZoomIn,
+} from 'lucide-react';
 import TarotCard from '@/components/TarotCard';
 import { TarotCard as TarotCardType } from '@/lib/cards-data';
 import { SOUL_MARKS } from '@/lib/soul-marks';
-import { SPREAD_PRESETS, SpreadLayoutType, calculateRoundCardLayout, calculateRoundLaneTop, getPresetLaneHeight } from '@/lib/tarot-layouts';
+import {
+  SPREAD_PRESETS,
+  SpreadLayoutType,
+  calculateRoundCardLayout,
+  calculateRoundLaneTop,
+  getPresetLaneHeight,
+} from '@/lib/tarot-layouts';
 
 export interface FreeWorkspaceCard {
   id: string;
@@ -43,7 +71,7 @@ interface FreeTarotWorkspace2DProps {
   onToggleJournal?: () => void;
   onToggleCardControlPanel?: () => void;
   hasCards?: boolean;
-  
+
   // Seamless Inline Deck & Controls Props
   onQuickDrawSingle?: () => void;
   showInlineDeckRibbon?: boolean;
@@ -124,7 +152,7 @@ export default function FreeTarotWorkspace2D({
   }, [soulMarkIndexes]);
 
   const maxRound = useMemo(() => {
-    return Math.max(3, ...roundNumbers, ...cards.map(c => c.round));
+    return Math.max(3, ...roundNumbers, ...cards.map((c) => c.round));
   }, [roundNumbers, cards]);
 
   // Compute actual bounding box of all placed cards
@@ -132,7 +160,10 @@ export default function FreeTarotWorkspace2D({
     if (cards.length === 0) {
       return { minX: 0, minY: 0, maxX: MIN_BOARD_WIDTH, maxY: MIN_BOARD_HEIGHT };
     }
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    let minX = Infinity,
+      minY = Infinity,
+      maxX = -Infinity,
+      maxY = -Infinity;
     for (const c of cards) {
       minX = Math.min(minX, c.x);
       minY = Math.min(minY, c.y);
@@ -144,7 +175,7 @@ export default function FreeTarotWorkspace2D({
 
   // Dynamic board dimensions based on card bounding box + layout lane requirements
   const { boardWidth, boardHeight } = useMemo(() => {
-    const maxR = Math.max(1, ...roundNumbers, ...cards.map(c => c.round));
+    const maxR = Math.max(1, ...roundNumbers, ...cards.map((c) => c.round));
     const lastLaneTop = calculateRoundLaneTop(maxR, activeLayoutPresets);
     const lastLaneHeight = getPresetLaneHeight(activeLayoutPresets?.[maxR] || 'auto');
     const layoutH = lastLaneTop + lastLaneHeight + BOARD_PADDING;
@@ -178,6 +209,12 @@ export default function FreeTarotWorkspace2D({
   const [showLaneLabels, setShowLaneLabels] = useState(false);
   const [showButtonLabels, setShowButtonLabels] = useState(false);
   const [showToolbar, setShowToolbar] = useState(true);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setShowToolbar(false);
+    }
+  }, []);
   const [showLayoutMenu, setShowLayoutMenu] = useState(false);
   const [zoomedCardId, setZoomedCardId] = useState<string | null>(null);
 
@@ -231,7 +268,7 @@ export default function FreeTarotWorkspace2D({
     const handleWheel = (e: WheelEvent) => {
       if (e.ctrlKey) {
         e.preventDefault();
-        
+
         const rect = scroller.getBoundingClientRect();
         const xClient = e.clientX - rect.left;
         const yClient = e.clientY - rect.top;
@@ -340,18 +377,12 @@ export default function FreeTarotWorkspace2D({
 
   const activeCard = useMemo(
     () => cards.find((card) => card.id === activeCardId) || null,
-    [cards, activeCardId]
+    [cards, activeCardId],
   );
 
-  const sortedCards = useMemo(
-    () => [...cards].sort((a, b) => a.zIndex - b.zIndex),
-    [cards]
-  );
+  const sortedCards = useMemo(() => [...cards].sort((a, b) => a.zIndex - b.zIndex), [cards]);
 
-  const maxZ = useMemo(
-    () => cards.reduce((highest, card) => Math.max(highest, card.zIndex), 0),
-    [cards]
-  );
+  const maxZ = useMemo(() => cards.reduce((highest, card) => Math.max(highest, card.zIndex), 0), [cards]);
 
   const boardScaleStyle = {
     width: `${boardWidth}px`,
@@ -374,10 +405,7 @@ export default function FreeTarotWorkspace2D({
     const contentW = cardsBounds.maxX - cardsBounds.minX + CARD_WIDTH + BOARD_PADDING;
     const contentH = cardsBounds.maxY - cardsBounds.minY + CARD_HEIGHT + BOARD_PADDING;
 
-    const fitZoom = clamp(
-      Math.min(vw / contentW, vh / contentH) * 0.92,
-      0.25, 2.5
-    );
+    const fitZoom = clamp(Math.min(vw / contentW, vh / contentH) * 0.92, 0.25, 2.5);
 
     const centerX = (cardsBounds.minX + cardsBounds.maxX) / 2;
     const centerY = (cardsBounds.minY + cardsBounds.maxY) / 2;
@@ -457,7 +485,12 @@ export default function FreeTarotWorkspace2D({
   const beginPan = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     const target = event.target as HTMLElement;
-    if (target.closest('[data-workspace-card]') || target.closest('button') || target.closest('textarea') || target.closest('input')) {
+    if (
+      target.closest('[data-workspace-card]') ||
+      target.closest('button') ||
+      target.closest('textarea') ||
+      target.closest('input')
+    ) {
       return;
     }
 
@@ -523,11 +556,12 @@ export default function FreeTarotWorkspace2D({
     event.preventDefault();
     event.stopPropagation();
 
-    const currentAngle = Math.atan2(event.clientY - drag.centerY, event.clientX - drag.centerX) * (180 / Math.PI);
+    const currentAngle =
+      Math.atan2(event.clientY - drag.centerY, event.clientX - drag.centerX) * (180 / Math.PI);
     const deltaAngle = currentAngle - drag.startAngle;
-    
+
     let newRotation = drag.startRotation + deltaAngle;
-    
+
     onUpdateCard(drag.cardId, { rotation: newRotation });
   };
 
@@ -554,19 +588,22 @@ export default function FreeTarotWorkspace2D({
   };
 
   return (
-    <div className="flex-1 w-full flex flex-col h-full overflow-hidden bg-[#070711]">
+    <div
+      data-workspace="candle"
+      className="flex-1 w-full flex flex-col h-full overflow-hidden bg-bg text-ink"
+    >
       {showToolbar && (
-        <div className="flex-shrink-0 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between bg-[#0d0d1a]/60 border-b border-white/10 p-3 select-none">
+        <div className="flex-shrink-0 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between bg-[var(--bg)]/60 border-b border-white/10 p-3 select-none">
           <div className="flex flex-wrap items-center gap-2">
             {/* Back button */}
             <button
               type="button"
-              onClick={() => window.location.href = '/reading'}
-              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-red-500/40 text-text-secondary hover:text-red-400 text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1"
+              onClick={() => (window.location.href = '/reading')}
+              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-red-500/40 text-text-secondary hover:text-red-400 text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1"
               title="Quay lại danh mục trải bài (Thoát)"
             >
-              <span>🚪</span>
-              {showButtonLabels && <span className="ml-1 text-[9px]">Thoát</span>}
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {showButtonLabels && <span className="ml-1 text-xs">Thoát</span>}
             </button>
 
             {/* SEAMLESS DRAWING BUTTONS */}
@@ -574,10 +611,10 @@ export default function FreeTarotWorkspace2D({
               <button
                 type="button"
                 onClick={onQuickDrawSingle}
-                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-primary to-gold-light text-bg-deep text-[10px] font-sans font-extrabold uppercase tracking-wider cursor-pointer transition-all shadow-[0_0_12px_rgba(244,162,97,0.3)] hover:shadow-[0_0_18px_rgba(244,162,97,0.5)] active:scale-95 flex items-center gap-1"
+                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-primary to-gold-light text-bg-deep text-xs font-sans font-extrabold uppercase tracking-wider cursor-pointer transition-all shadow-[0_0_12px_rgba(244,162,97,0.3)] hover:shadow-[0_0_18px_rgba(244,162,97,0.5)] active:scale-95 flex items-center gap-1"
                 title="Rút nhanh 1 lá bài trực tiếp vào vòng đang chọn chỉ bằng 1 nhấp"
               >
-                <span>🎲</span>
+                <Wand2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Rút Nhanh 1 Lá</span>
               </button>
             )}
@@ -586,14 +623,14 @@ export default function FreeTarotWorkspace2D({
               <button
                 type="button"
                 onClick={onToggleInlineDeckRibbon}
-                className={`px-3 py-2 rounded-xl border text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 ${
+                className={`px-3 py-2 rounded-xl border text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 ${
                   showInlineDeckRibbon
                     ? 'bg-gold-primary/25 border-gold-light text-gold-light shadow-[0_0_12px_rgba(244,162,97,0.2)]'
                     : 'bg-gold-primary/10 border-gold-primary/30 hover:border-gold-light text-gold-light'
                 }`}
                 title="Mở/Ẩn thanh nhặt bài nổi ngay trên bàn trải bài 2D"
               >
-                <span>🃏</span>
+                <span></span>
                 <span>{showInlineDeckRibbon ? 'Ẩn Dải Bài' : 'Nhặt Bài Nổi'}</span>
               </button>
             )}
@@ -609,7 +646,7 @@ export default function FreeTarotWorkspace2D({
                       key={rNum}
                       type="button"
                       onClick={() => onSelectRoundNumber && onSelectRoundNumber(rNum)}
-                      className={`px-2.5 py-1 rounded-lg text-[9px] font-sans font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                      className={`px-2.5 py-1 rounded-lg text-xs font-sans font-bold transition-all cursor-pointer flex items-center gap-1 ${
                         isCur
                           ? `${markStyle.badge} shadow-sm font-black`
                           : 'text-text-secondary hover:text-text-primary'
@@ -623,7 +660,7 @@ export default function FreeTarotWorkspace2D({
                   <button
                     type="button"
                     onClick={onCreateRound}
-                    className="px-2 py-1 text-[9px] text-gold-light font-bold hover:text-white transition-colors cursor-pointer"
+                    className="px-2 py-1 text-xs text-gold-light font-bold hover:text-white transition-colors cursor-pointer"
                     title="Thêm Vòng bài mới"
                   >
                     +
@@ -636,11 +673,11 @@ export default function FreeTarotWorkspace2D({
               <button
                 type="button"
                 onClick={onClearBoard}
-                className="px-3 py-2 rounded-xl bg-red-950/20 border border-red-500/20 hover:border-red-500/50 hover:bg-red-950/40 text-red-400 text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1"
+                className="px-3 py-2 rounded-xl bg-red-950/20 border border-red-500/20 hover:border-red-500/50 hover:bg-red-950/40 text-red-400 text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1"
                 title="Dọn sạch toàn bộ bàn trải bài"
               >
-                <span>🗑️</span>
-                {showButtonLabels && <span className="ml-1 text-[9px]">Dọn Bàn</span>}
+                <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                {showButtonLabels && <span className="ml-1 text-xs">Dọn Bàn</span>}
               </button>
             )}
 
@@ -648,11 +685,11 @@ export default function FreeTarotWorkspace2D({
               <button
                 type="button"
                 onClick={onCopyResults}
-                className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary hover:bg-white/10 text-gold-light text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1"
+                className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary hover:bg-white/10 text-gold-light text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1"
                 title="Sao chép toàn bộ kết quả phiên trải bài vào Clipboard"
               >
-                <span>📋</span>
-                {showButtonLabels && <span className="ml-1 text-[9px]">Sao Chép</span>}
+                <Copy className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                {showButtonLabels && <span className="ml-1 text-xs">Sao Chép</span>}
               </button>
             )}
 
@@ -660,15 +697,19 @@ export default function FreeTarotWorkspace2D({
               <button
                 type="button"
                 onClick={onToggleCardControlPanel}
-                className={`px-3 py-2 rounded-xl border text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 ${
+                className={`px-3 py-2 rounded-xl border text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 ${
                   showCardControlPanel
                     ? 'bg-gold-primary/20 border-gold-primary text-gold-light'
                     : 'bg-white/5 border-white/10 hover:border-gold-primary/45 text-text-secondary hover:text-gold-light'
                 }`}
-                title={showCardControlPanel ? 'Ẩn bảng điều khiển lá bài đang chọn' : 'Hiện bảng điều khiển lá bài đang chọn'}
+                title={
+                  showCardControlPanel
+                    ? 'Ẩn bảng điều khiển lá bài đang chọn'
+                    : 'Hiện bảng điều khiển lá bài đang chọn'
+                }
               >
-                <span>🎴</span>
-                {showButtonLabels && <span className="ml-1 text-[9px]">Bảng Lá</span>}
+                <LayoutGrid className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                {showButtonLabels && <span className="ml-1 text-xs">Bảng Lá</span>}
               </button>
             )}
 
@@ -676,15 +717,19 @@ export default function FreeTarotWorkspace2D({
               <button
                 type="button"
                 onClick={onToggleJournal}
-                className={`px-3 py-2 rounded-xl border text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 ${
+                className={`px-3 py-2 rounded-xl border text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 ${
                   showJournal
                     ? 'bg-gold-primary/20 border-gold-primary text-gold-light'
                     : 'bg-white/5 border-white/10 hover:border-gold-primary/45 text-text-secondary hover:text-gold-light'
                 }`}
-                title={showJournal ? 'Ẩn thanh Nhật Ký & Hội Thoại bên phải' : 'Hiện thanh Nhật Ký & Hội Thoại bên phải'}
+                title={
+                  showJournal
+                    ? 'Ẩn thanh Nhật Ký & Hội Thoại bên phải'
+                    : 'Hiện thanh Nhật Ký & Hội Thoại bên phải'
+                }
               >
-                <span>📝</span>
-                {showButtonLabels && <span className="ml-1 text-[9px]">Nhật Ký</span>}
+                <NotebookPen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                {showButtonLabels && <span className="ml-1 text-xs">Nhật Ký</span>}
               </button>
             )}
 
@@ -692,15 +737,15 @@ export default function FreeTarotWorkspace2D({
               <button
                 type="button"
                 onClick={onToggleRoundSettings}
-                className={`px-3 py-2 rounded-xl border text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 shadow-lg ${
+                className={`px-3 py-2 rounded-xl border text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 shadow-lg ${
                   showRoundSettings
                     ? 'bg-gold-primary/20 border-gold-primary text-gold-light'
                     : 'bg-white/5 border-white/10 hover:border-gold-primary/45 text-text-secondary hover:text-gold-light'
                 }`}
                 title="Thiết lập các vòng và chế độ rút bài"
               >
-                <span>⚙️</span>
-                {showButtonLabels && <span className="ml-1 text-[9px]">Thiết Lập Vòng</span>}
+                <Settings className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                {showButtonLabels && <span className="ml-1 text-xs">Thiết Lập Vòng</span>}
               </button>
             )}
 
@@ -712,16 +757,16 @@ export default function FreeTarotWorkspace2D({
               <button
                 type="button"
                 onClick={() => setShowLayoutMenu(!showLayoutMenu)}
-                className={`px-3 py-2 rounded-xl border text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 ${
+                className={`px-3 py-2 rounded-xl border text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 ${
                   showLayoutMenu
                     ? 'bg-gold-primary/25 border-gold-light text-gold-light shadow-[0_0_12px_rgba(244,162,97,0.25)]'
                     : 'bg-gold-primary/15 border-gold-primary/30 hover:border-gold-light text-gold-light'
                 }`}
                 title="Chọn sơ đồ Tarot chuẩn thế giới (1 lá, 3 lá, 5 lá, Horseshoe, Relationship, Celtic Cross, Wheel of Year, Mandala)"
               >
-                <span>📐</span>
+                <Grid3x3 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Sơ Đồ Bài</span>
-                <span className="text-[8px] opacity-70 ml-0.5">▼</span>
+                <span className="text-xs opacity-70 ml-0.5">▼</span>
               </button>
 
               <AnimatePresence>
@@ -731,19 +776,20 @@ export default function FreeTarotWorkspace2D({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.95 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-                    className="absolute top-full left-0 mt-2 w-72 bg-[#0d0d1a]/95 border border-gold-primary/30 rounded-2xl shadow-[0_0_25px_rgba(0,0,0,0.85)] backdrop-blur-xl p-2 z-50 flex flex-col gap-1 overflow-hidden"
+                    className="absolute top-full left-0 mt-2 w-72 bg-[var(--bg)]/95 border border-gold-primary/30 rounded-2xl shadow-[0_0_25px_rgba(0,0,0,0.85)] backdrop-blur-xl p-2 z-50 flex flex-col gap-1 overflow-hidden"
                   >
                     <div className="px-2.5 py-1.5 border-b border-white/10 flex items-center justify-between">
-                      <span className="text-[10px] font-cinzel font-bold text-gold-light uppercase tracking-wider">
+                      <span className="text-xs font-cinzel font-bold text-gold-light uppercase tracking-wider">
                         Sơ Đồ Trải Bài Chuẩn Tarot
                       </span>
-                      <span className="text-[9px] text-text-secondary italic">V{currentRoundNumber}</span>
+                      <span className="text-xs text-text-secondary italic">V{currentRoundNumber}</span>
                     </div>
 
                     <div className="max-h-64 overflow-y-auto scrollbar-thin flex flex-col gap-1 pr-0.5">
                       {SPREAD_PRESETS.map((preset) => {
-                        const cardsInCurRound = cards.filter(c => c.round === currentRoundNumber).length;
-                        const isTooMany = preset.recommendedCards > 0 && preset.recommendedCards < cardsInCurRound;
+                        const cardsInCurRound = cards.filter((c) => c.round === currentRoundNumber).length;
+                        const isTooMany =
+                          preset.recommendedCards > 0 && preset.recommendedCards < cardsInCurRound;
                         const needsPlaceholders = preset.recommendedCards > cardsInCurRound;
 
                         return (
@@ -774,26 +820,28 @@ export default function FreeTarotWorkspace2D({
                             <span className="text-sm">{preset.icon}</span>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
-                                <span className="text-[11px] font-sans font-bold text-text-primary group-hover:text-gold-light truncate">
+                                <span className="text-xs font-sans font-bold text-text-primary group-hover:text-gold-light truncate">
                                   {preset.nameVi}
                                 </span>
                                 {preset.recommendedCards > 0 && (
-                                  <span className={`px-1.5 py-0.2 rounded text-[8px] font-sans font-bold flex-shrink-0 ${
-                                    isTooMany
-                                      ? 'bg-red-500/20 border border-red-500/40 text-red-300'
-                                      : needsPlaceholders
-                                        ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
-                                        : 'bg-gold-primary/10 border border-gold-primary/25 text-gold-light'
-                                  }`}>
+                                  <span
+                                    className={`px-1.5 py-0.2 rounded text-xs font-sans font-bold flex-shrink-0 ${
+                                      isTooMany
+                                        ? 'bg-red-500/20 border border-red-500/40 text-red-300'
+                                        : needsPlaceholders
+                                          ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
+                                          : 'bg-gold-primary/10 border border-gold-primary/25 text-gold-light'
+                                    }`}
+                                  >
                                     {preset.recommendedCards} lá
                                   </span>
                                 )}
                               </div>
-                              <p className="text-[9px] text-text-secondary/60 font-lora italic leading-tight truncate mt-0.5">
+                              <p className="text-xs text-text-secondary/60 font-lora italic leading-tight truncate mt-0.5">
                                 {isTooMany
-                                  ? `⚠️ Đã có ${cardsInCurRound} lá bài trên bàn`
+                                  ? ` Đã có ${cardsInCurRound} lá bài trên bàn`
                                   : needsPlaceholders
-                                    ? `✦ Sẽ tạo ${preset.recommendedCards - cardsInCurRound} thẻ bài úp chờ nhặt`
+                                    ? ` Sẽ tạo ${preset.recommendedCards - cardsInCurRound} thẻ bài úp chờ nhặt`
                                     : preset.description}
                               </p>
                             </div>
@@ -808,41 +856,53 @@ export default function FreeTarotWorkspace2D({
 
             <button
               onClick={() => onAutoArrange('auto')}
-              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary/40 text-text-secondary hover:text-gold-light text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all flex items-center gap-1"
+              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary/40 text-text-secondary hover:text-gold-light text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all flex items-center gap-1"
               title="Sắp xếp tự động các lá bài về vị trí ban đầu của từng vòng"
             >
-              <span>🧩</span>
-              {showButtonLabels && <span className="ml-1 text-[9px]">Sắp Xếp Lại</span>}
+              <Shuffle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {showButtonLabels && <span className="ml-1 text-xs">Sắp Xếp Lại</span>}
             </button>
-            
+
             <button
               onClick={() => activeCard && onUpdateCard(activeCard.id, { locked: !activeCard.locked })}
               disabled={!activeCard}
-              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary/40 text-text-secondary hover:text-gold-light text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1"
-              title={activeCard?.locked ? "Mở khóa vị trí lá bài đang chọn để tự do di chuyển" : "Khóa vị trí lá bài đang chọn chống di chuyển nhầm"}
+              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary/40 text-text-secondary hover:text-gold-light text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1"
+              title={
+                activeCard?.locked
+                  ? 'Mở khóa vị trí lá bài đang chọn để tự do di chuyển'
+                  : 'Khóa vị trí lá bài đang chọn chống di chuyển nhầm'
+              }
             >
-              <span>{activeCard?.locked ? '🔓' : '🔒'}</span>
-              {showButtonLabels && <span className="ml-1 text-[9px]">{activeCard?.locked ? 'Mở Khóa' : 'Khóa Lá'}</span>}
+              {activeCard?.locked ? (
+                <Unlock className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Lock className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
+              {showButtonLabels && (
+                <span className="ml-1 text-xs">{activeCard?.locked ? 'Mở Khóa' : 'Khóa Lá'}</span>
+              )}
             </button>
-            
+
             <button
-              onClick={() => activeCard && onUpdateCard(activeCard.id, { isReversed: !activeCard.isReversed })}
+              onClick={() =>
+                activeCard && onUpdateCard(activeCard.id, { isReversed: !activeCard.isReversed })
+              }
               disabled={!activeCard}
-              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary/40 text-text-secondary hover:text-gold-light text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1"
-              title="Đảo chiều lá bài đang chọn (Xuôi ✦ / Ngược ↩)"
+              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-gold-primary/40 text-text-secondary hover:text-gold-light text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1"
+              title="Đảo chiều lá bài đang chọn (Xuôi / Ngược ↩)"
             >
-              <span>🔄</span>
-              {showButtonLabels && <span className="ml-1 text-[9px]">Đảo Chiều</span>}
+              <RotateCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {showButtonLabels && <span className="ml-1 text-xs">Đảo Chiều</span>}
             </button>
-            
+
             {activeCard && (
               <button
                 onClick={() => onInspectCard(activeCard.card)}
-                className="px-3 py-2 rounded-xl bg-gold-primary/18 border border-gold-primary/45 hover:bg-gold-primary hover:text-bg-deep text-gold-light text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all shadow-[0_0_10px_rgba(244,162,97,0.12)] flex items-center gap-1"
+                className="px-3 py-2 rounded-xl bg-gold-primary/18 border border-gold-primary/45 hover:bg-gold-primary hover:text-bg-deep text-gold-light text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all shadow-[0_0_10px_rgba(244,162,97,0.12)] flex items-center gap-1"
                 title="Xem chi tiết ý nghĩa và luận giải của lá bài đang chọn"
               >
-                <span>🔍</span>
-                {showButtonLabels && <span className="ml-1 text-[9px]">Chi Tiết Lá</span>}
+                <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                {showButtonLabels && <span className="ml-1 text-xs">Chi Tiết Lá</span>}
               </button>
             )}
 
@@ -854,7 +914,7 @@ export default function FreeTarotWorkspace2D({
             >
               ↺
             </button>
-            
+
             <button
               onClick={() => rotateActive(15)}
               disabled={!activeCard || activeCard.locked}
@@ -871,31 +931,35 @@ export default function FreeTarotWorkspace2D({
             <button
               type="button"
               onClick={() => setShowButtonLabels(!showButtonLabels)}
-              className={`px-3 py-2 rounded-xl border text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 ${
+              className={`px-3 py-2 rounded-xl border text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1 ${
                 showButtonLabels
                   ? 'bg-gold-primary/20 border-gold-primary text-gold-light'
                   : 'bg-white/5 border-white/10 text-text-secondary hover:border-gold-primary/45'
               }`}
-              title={showButtonLabels ? 'Ẩn chữ của các nút trên menu (Chỉ hiện Icon)' : 'Hiện chữ đầy đủ của các nút trên menu'}
+              title={
+                showButtonLabels
+                  ? 'Ẩn chữ của các nút trên menu (Chỉ hiện Icon)'
+                  : 'Hiện chữ đầy đủ của các nút trên menu'
+              }
             >
-              <span>🏷️</span>
-              <span className="ml-1 text-[9px]">{showButtonLabels ? 'Ẩn Chữ' : 'Hiện Chữ'}</span>
+              <Tag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <span className="ml-1 text-xs">{showButtonLabels ? 'Ẩn Chữ' : 'Hiện Chữ'}</span>
             </button>
 
             {/* Hide Toolbar Button */}
             <button
               type="button"
               onClick={() => setShowToolbar(false)}
-              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-red-500/40 text-text-secondary hover:text-red-400 text-[10px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1"
+              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-red-500/40 text-text-secondary hover:text-red-400 text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 flex items-center gap-1"
               title="Ẩn hoàn toàn thanh công cụ (Menu)"
             >
-              <span>🔼</span>
-              {showButtonLabels && <span className="ml-1 text-[9px]">Ẩn Menu</span>}
+              <ChevronUp className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {showButtonLabels && <span className="ml-1 text-xs">Ẩn Menu</span>}
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-[10px] font-sans font-bold text-text-secondary select-none">
-            <label 
+          <div className="flex flex-wrap items-center gap-4 text-xs font-sans font-bold text-text-secondary select-none">
+            <label
               className="flex items-center gap-1.5 cursor-pointer hover:text-gold-light transition-colors"
               title="Ẩn/Hiện nhãn tên và số vòng trực tiếp dưới mỗi lá bài trên bàn"
             >
@@ -905,10 +969,10 @@ export default function FreeTarotWorkspace2D({
                 onChange={(e) => setShowCardLabels(e.target.checked)}
                 className="accent-gold-primary w-3.5 h-3.5 cursor-pointer rounded"
               />
-              <span>🔤</span>
-              {showButtonLabels && <span className="ml-1 text-[9px]">HIỆN TÊN & VÒNG LÁ BÀI</span>}
+              <Type className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {showButtonLabels && <span className="ml-1 text-xs">HIỆN TÊN & VÒNG LÁ BÀI</span>}
             </label>
-            <label 
+            <label
               className="flex items-center gap-1.5 cursor-pointer hover:text-gold-light transition-colors"
               title="Ẩn/Hiện tên của các vòng trải bài ở mép trái các đường phân làn"
             >
@@ -918,8 +982,8 @@ export default function FreeTarotWorkspace2D({
                 onChange={(e) => setShowLaneLabels(e.target.checked)}
                 className="accent-gold-primary w-3.5 h-3.5 cursor-pointer rounded"
               />
-              <span>🗺️</span>
-              {showButtonLabels && <span className="ml-1 text-[9px]">HIỆN TÊN VÒNG TRẢI</span>}
+              <MapIcon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {showButtonLabels && <span className="ml-1 text-xs">HIỆN TÊN VÒNG TRẢI</span>}
             </label>
           </div>
 
@@ -928,17 +992,18 @@ export default function FreeTarotWorkspace2D({
               type="button"
               onClick={fitToView}
               disabled={cards.length === 0}
-              className="px-2.5 py-1.5 rounded-lg bg-gold-primary/15 border border-gold-primary/40 hover:border-gold-light text-gold-light text-[9px] font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1 shadow-sm whitespace-nowrap"
+              className="px-2.5 py-1.5 rounded-lg bg-gold-primary/15 border border-gold-primary/40 hover:border-gold-light text-gold-light text-xs font-sans font-bold uppercase tracking-wider cursor-pointer transition-all active:scale-95 disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1 shadow-sm whitespace-nowrap"
               title="Tự động thu phóng & cuộn để tất cả lá bài vừa khung hình (Fit to View)"
             >
-              <span>📐</span>
+              <Grid3x3 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               {showButtonLabels && <span>Tự Vừa Khung</span>}
             </button>
-            <span 
-              className="text-[10px] font-sans font-bold text-text-secondary uppercase tracking-wider whitespace-nowrap cursor-help"
+            <span
+              className="text-xs font-sans font-bold text-text-secondary uppercase tracking-wider whitespace-nowrap cursor-help"
               title="Điều chỉnh tỷ lệ hiển thị bàn bài (Zoom)"
             >
-              {showButtonLabels ? 'Zoom' : '🔎'}
+              <span className="shrink-0 text-xs text-ink-secondary">Công cụ</span>
+              <span className="ml-2 hidden text-xs text-ink-secondary lg:inline">Zoom</span>
             </span>
             <input
               type="range"
@@ -948,7 +1013,7 @@ export default function FreeTarotWorkspace2D({
               onChange={(event) => setZoom(Number(event.target.value) / 100)}
               className="w-full xl:w-48 accent-gold-primary"
             />
-            <span className="w-12 text-right text-[10px] font-sans font-bold text-gold-light">
+            <span className="w-12 text-right text-xs font-sans font-bold text-gold-light">
               {Math.round(zoom * 100)}%
             </span>
           </div>
@@ -960,11 +1025,11 @@ export default function FreeTarotWorkspace2D({
           <button
             type="button"
             onClick={() => setShowToolbar(true)}
-            className="absolute top-4 left-4 z-50 p-1 rounded-full bg-[#0d0d1a]/85 border border-gold-primary/30 hover:border-gold-light hover:scale-105 active:scale-95 transition-all shadow-[0_0_15px_rgba(244,162,97,0.3)] backdrop-blur-md cursor-pointer group animate-[fadeIn_0.2s_ease-out]"
+            className="absolute top-4 left-4 z-50 p-1 rounded-full bg-[var(--bg)]/85 border border-gold-primary/30 hover:border-gold-light hover:scale-105 active:scale-95 transition-all shadow-[0_0_15px_rgba(244,162,97,0.3)] backdrop-blur-md cursor-pointer group animate-[fadeIn_0.2s_ease-out]"
             title="Hiện thanh công cụ (Menu)"
           >
             <img
-              src="/meo-vang-logo.png"
+              src="/meo-vang-logo.webp"
               alt="Mèo Vàng Logo"
               className="w-10 h-10 object-contain rounded-full border border-gold-primary/10 group-hover:border-gold-light transition-all"
             />
@@ -1010,9 +1075,10 @@ export default function FreeTarotWorkspace2D({
                 {roundNumbers.map((round) => {
                   const style = getRoundStyle(round);
                   const presetId = activeLayoutPresets?.[round] || 'auto';
-                  const presetInfo = SPREAD_PRESETS.find(p => p.id === presetId) || SPREAD_PRESETS[0];
-                  const cardsInRound = cards.filter(c => c.round === round);
-                  const targetCardsCount = presetInfo.recommendedCards > 0 ? presetInfo.recommendedCards : cardsInRound.length;
+                  const presetInfo = SPREAD_PRESETS.find((p) => p.id === presetId) || SPREAD_PRESETS[0];
+                  const cardsInRound = cards.filter((c) => c.round === round);
+                  const targetCardsCount =
+                    presetInfo.recommendedCards > 0 ? presetInfo.recommendedCards : cardsInRound.length;
 
                   const laneTop = calculateRoundLaneTop(round, activeLayoutPresets);
                   const laneHeight = getPresetLaneHeight(presetId);
@@ -1025,13 +1091,19 @@ export default function FreeTarotWorkspace2D({
                     >
                       {showLaneLabels && (
                         <div className="absolute -top-3.5 left-0 flex items-center gap-2">
-                          <span className={`px-2 py-0.5 rounded-lg border text-[10px] font-sans font-bold uppercase tracking-widest ${style.badge}`}>
+                          <span
+                            className={`px-2 py-0.5 rounded-lg border text-xs font-sans font-bold uppercase tracking-widest ${style.badge}`}
+                          >
                             {style.label} · Đã rút {cardsInRound.length} lá
                           </span>
                           {presetInfo.id !== 'auto' && (
-                            <span className="px-2 py-0.5 rounded-lg bg-gold-primary/18 border border-gold-primary/35 text-gold-light text-[9px] font-sans font-bold uppercase tracking-wider flex items-center gap-1 shadow-sm">
-                              <span>{presetInfo.icon} Sơ Đồ: {presetInfo.nameVi}</span>
-                              <span className="text-white/60">({cardsInRound.length}/{targetCardsCount} lá)</span>
+                            <span className="px-2 py-0.5 rounded-lg bg-gold-primary/18 border border-gold-primary/35 text-gold-light text-xs font-sans font-bold uppercase tracking-wider flex items-center gap-1 shadow-sm">
+                              <span>
+                                {presetInfo.icon} Sơ Đồ: {presetInfo.nameVi}
+                              </span>
+                              <span className="text-white/60">
+                                ({cardsInRound.length}/{targetCardsCount} lá)
+                              </span>
                             </span>
                           )}
                         </div>
@@ -1042,16 +1114,21 @@ export default function FreeTarotWorkspace2D({
 
                 {/* FACE-DOWN PLACEHOLDER CARD SLOTS FOR MISSING CARDS */}
                 {roundNumbers.flatMap((round) => {
-                  const cardsInRound = cards.filter(c => c.round === round);
+                  const cardsInRound = cards.filter((c) => c.round === round);
                   const presetId = activeLayoutPresets?.[round] || 'auto';
-                  const presetInfo = SPREAD_PRESETS.find(p => p.id === presetId) || SPREAD_PRESETS[0];
+                  const presetInfo = SPREAD_PRESETS.find((p) => p.id === presetId) || SPREAD_PRESETS[0];
                   const targetCardsCount = presetInfo.recommendedCards;
 
                   if (targetCardsCount <= 0 || cardsInRound.length >= targetCardsCount) {
                     return [];
                   }
 
-                  const layoutResults = calculateRoundCardLayout(targetCardsCount, round, presetId, activeLayoutPresets);
+                  const layoutResults = calculateRoundCardLayout(
+                    targetCardsCount,
+                    round,
+                    presetId,
+                    activeLayoutPresets,
+                  );
                   const missingSlots = layoutResults.slice(cardsInRound.length);
 
                   return missingSlots.map((slot, pIdx) => {
@@ -1062,7 +1139,11 @@ export default function FreeTarotWorkspace2D({
                         initial={{ opacity: 0, scale: 0.85 }}
                         animate={{ opacity: 0.9, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
-                        onClick={() => onQuickDrawSingleSlot ? onQuickDrawSingleSlot(round, slotIndex) : onQuickDrawSingle?.()}
+                        onClick={() =>
+                          onQuickDrawSingleSlot
+                            ? onQuickDrawSingleSlot(round, slotIndex)
+                            : onQuickDrawSingle?.()
+                        }
                         className="absolute touch-none select-none cursor-pointer group z-10"
                         style={{
                           left: `${slot.x}px`,
@@ -1074,17 +1155,17 @@ export default function FreeTarotWorkspace2D({
                       >
                         <div className="relative flex flex-col items-center gap-1.5 transition-transform duration-200 group-hover:scale-105">
                           <div className="relative w-[120px] h-[208px] rounded-xl border-2 border-dashed border-gold-primary/60 bg-gold-primary/10 flex flex-col items-center justify-center text-center p-2 shadow-[0_0_15px_rgba(244,162,97,0.2)] backdrop-blur-sm group-hover:border-gold-light group-hover:bg-gold-primary/20 transition-all">
-                            <span className="text-2xl opacity-70 group-hover:scale-110 transition-transform animate-pulse">🎴</span>
-                            <span className="text-[9px] font-sans font-bold text-gold-light uppercase tracking-wider mt-2 group-hover:text-white">
+                            <LayoutGrid className="h-7 w-7 opacity-70" strokeWidth={1.5} aria-hidden="true" />
+                            <span className="text-xs font-sans font-bold text-gold-light uppercase tracking-wider mt-2 group-hover:text-white">
                               Chờ Nhặt Bài
                             </span>
-                            <span className="text-[8px] font-lora italic text-text-secondary/70 mt-0.5">
+                            <span className="text-xs font-lora italic text-text-secondary/70 mt-0.5">
                               Nhấp để rút lá này
                             </span>
                           </div>
 
                           <div className="w-[128px] flex flex-col items-center gap-0.5 pointer-events-none">
-                            <span className="max-w-full px-1.5 py-0.5 rounded bg-black/60 border border-gold-primary/30 text-gold-light text-[8px] font-sans font-bold uppercase tracking-wider truncate">
+                            <span className="max-w-full px-1.5 py-0.5 rounded bg-black/60 border border-gold-primary/30 text-gold-light text-xs font-sans font-bold uppercase tracking-wider truncate">
                               {slot.label}
                             </span>
                           </div>
@@ -1096,12 +1177,13 @@ export default function FreeTarotWorkspace2D({
 
                 {cards.length === 0 && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3 pointer-events-none">
-                    <div className="text-4xl opacity-70">🃏</div>
+                    <div className="text-4xl opacity-70"></div>
                     <h4 className="font-cinzel text-sm font-bold text-gold-light uppercase tracking-wider">
                       Không gian trải nghiệm đang trống
                     </h4>
                     <p className="max-w-sm text-xs text-text-secondary/55 font-lora italic leading-relaxed">
-                      Sau khi rút bài, mỗi lá sẽ xuất hiện trên mặt bàn này để bạn tự do sắp đặt, xoay, kết nối và ghi lại cảm nhận theo cách riêng.
+                      Sau khi rút bài, mỗi lá sẽ xuất hiện trên mặt bàn này để bạn tự do sắp đặt, xoay, kết
+                      nối và ghi lại cảm nhận theo cách riêng.
                     </p>
                   </div>
                 )}
@@ -1116,8 +1198,18 @@ export default function FreeTarotWorkspace2D({
                         key={workspaceCard.id}
                         data-workspace-card="true"
                         initial={{ opacity: 0, scale: 0.25, y: -35, rotate: workspaceCard.rotation - 15 }}
-                        animate={{ opacity: 1, scale: isZoomed ? 2.1 : 1, y: 0, rotate: workspaceCard.rotation }}
-                        exit={{ opacity: 0, scale: 0.1, rotate: workspaceCard.rotation + 30, filter: 'blur(6px)' }}
+                        animate={{
+                          opacity: 1,
+                          scale: isZoomed ? 2.1 : 1,
+                          y: 0,
+                          rotate: workspaceCard.rotation,
+                        }}
+                        exit={{
+                          opacity: 0,
+                          scale: 0.1,
+                          rotate: workspaceCard.rotation + 30,
+                          filter: 'blur(6px)',
+                        }}
                         transition={{ type: 'spring', stiffness: 240, damping: 22 }}
                         onPointerDown={(event) => beginCardDrag(event, workspaceCard)}
                         onPointerMove={moveCard}
@@ -1142,11 +1234,13 @@ export default function FreeTarotWorkspace2D({
                         >
                           {/* Sparkle particle aura for active / zoomed card */}
                           {isActive && (
-                            <div className={`absolute -inset-3 pointer-events-none z-30 rounded-2xl border transition-all ${
-                              isZoomed
-                                ? 'border-gold-light shadow-[0_0_40px_rgba(244,162,97,0.85)] bg-gold-primary/10'
-                                : 'border-gold-primary/45 shadow-[0_0_20px_rgba(244,162,97,0.4)] animate-pulse'
-                            }`} />
+                            <div
+                              className={`absolute -inset-3 pointer-events-none z-30 rounded-2xl border transition-all ${
+                                isZoomed
+                                  ? 'border-gold-light shadow-[0_0_40px_rgba(244,162,97,0.85)] bg-gold-primary/10'
+                                  : 'border-gold-primary/45 shadow-[0_0_20px_rgba(244,162,97,0.4)] animate-pulse'
+                              }`}
+                            />
                           )}
 
                           <div className="relative">
@@ -1161,7 +1255,9 @@ export default function FreeTarotWorkspace2D({
 
                           {showCardLabels && (
                             <div className="w-[135px] flex flex-col items-center gap-0.5 pointer-events-none z-40">
-                              <div className={`max-w-full px-1.5 py-0.5 rounded border text-[8px] font-sans font-bold uppercase tracking-wider truncate flex items-center gap-1 shadow-md ${style.badge}`}>
+                              <div
+                                className={`max-w-full px-1.5 py-0.5 rounded border text-xs font-sans font-bold uppercase tracking-wider truncate flex items-center gap-1 shadow-md ${style.badge}`}
+                              >
                                 <span className="px-1 py-0.2 rounded bg-black/60 text-gold-light font-black border border-gold-primary/30">
                                   #{workspaceCard.pickOrder}
                                 </span>
@@ -1169,8 +1265,8 @@ export default function FreeTarotWorkspace2D({
                                   {workspaceCard.label || `${style.label} · Lá ${workspaceCard.pickOrder}`}
                                 </span>
                               </div>
-                              <span className="max-w-full truncate text-[10px] text-white font-lora drop-shadow">
-                                {workspaceCard.card.nameVi} {workspaceCard.isReversed ? '↩' : '✦'}
+                              <span className="max-w-full truncate text-xs text-white font-lora drop-shadow">
+                                {workspaceCard.card.nameVi} {workspaceCard.isReversed ? '↩' : ''}
                               </span>
                             </div>
                           )}
@@ -1182,22 +1278,28 @@ export default function FreeTarotWorkspace2D({
                               onPointerDown={(e) => e.stopPropagation()}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setZoomedCardId((prev) => (prev === workspaceCard.id ? null : workspaceCard.id));
+                                setZoomedCardId((prev) =>
+                                  prev === workspaceCard.id ? null : workspaceCard.id,
+                                );
                               }}
-                              className={`absolute -top-3 ${workspaceCard.locked ? 'left-4' : '-left-3'} w-6.5 h-6.5 rounded-full border border-bg-deep flex items-center justify-center text-[10px] font-bold select-none active:scale-90 transition-all shadow-[0_0_12px_rgba(244,162,97,0.6)] z-50 pointer-events-auto cursor-pointer ${
+                              className={`absolute -top-3 ${workspaceCard.locked ? 'left-4' : '-left-3'} w-6.5 h-6.5 rounded-full border border-bg-deep flex items-center justify-center text-xs font-bold select-none active:scale-90 transition-all shadow-[0_0_12px_rgba(244,162,97,0.6)] z-50 pointer-events-auto cursor-pointer ${
                                 isZoomed
                                   ? 'bg-gold-light text-bg-deep ring-2 ring-gold-primary scale-110'
                                   : 'bg-gold-primary hover:bg-gold-light text-bg-deep'
                               }`}
-                              title={isZoomed ? 'Thu nhỏ lá bài về kích thước chuẩn' : 'Phóng to riêng lá bài này (Chạm để phóng to/thu nhỏ)'}
+                              title={
+                                isZoomed
+                                  ? 'Thu nhỏ lá bài về kích thước chuẩn'
+                                  : 'Phóng to riêng lá bài này (Chạm để phóng to/thu nhỏ)'
+                              }
                             >
-                              {isZoomed ? '🔍⁻' : '🔍⁺'}
+                              {isZoomed ? 'Thu nhỏ' : 'Phóng to'}
                             </button>
                           )}
 
                           {workspaceCard.locked && (
-                            <span className="absolute -top-2.5 -left-2.5 w-6 h-6 rounded-full bg-[#0d0d1a] border border-gold-primary/40 text-gold-light text-[10px] flex items-center justify-center shadow-lg z-40 select-none">
-                              🔒
+                            <span className="absolute -top-2.5 -left-2.5 w-6 h-6 rounded-full bg-[var(--bg)] border border-gold-primary/40 text-gold-light flex items-center justify-center shadow-lg z-40 select-none">
+                              <Lock className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
                             </span>
                           )}
 
@@ -1207,7 +1309,7 @@ export default function FreeTarotWorkspace2D({
                               onPointerMove={moveRotateDrag}
                               onPointerUp={endRotateDrag}
                               onPointerCancel={endRotateDrag}
-                              className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-gold-primary hover:bg-gold-light border border-bg-deep flex items-center justify-center text-[10px] text-bg-deep font-bold cursor-alias select-none active:scale-90 transition-all shadow-[0_0_8px_rgba(244,162,97,0.4)] z-40 pointer-events-auto touch-none"
+                              className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-gold-primary hover:bg-gold-light border border-bg-deep flex items-center justify-center text-xs text-bg-deep font-bold cursor-alias select-none active:scale-90 transition-all shadow-[0_0_8px_rgba(244,162,97,0.4)] z-40 pointer-events-auto touch-none"
                               title="Kéo để xoay lá bài"
                             >
                               ↻
@@ -1230,13 +1332,13 @@ export default function FreeTarotWorkspace2D({
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 220, opacity: 0 }}
                 transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                className="absolute bottom-3 left-4 right-4 z-40 max-w-5xl mx-auto bg-[#070711]/92 border border-gold-primary/30 rounded-3xl p-3 md:p-4 shadow-[0_0_35px_rgba(0,0,0,0.85)] backdrop-blur-xl flex flex-col items-center gap-2 select-none"
+                className="absolute bottom-3 left-4 right-4 z-40 max-w-5xl mx-auto bg-[var(--bg)]/92 border border-gold-primary/30 rounded-3xl p-3 md:p-4 shadow-[0_0_35px_rgba(0,0,0,0.85)] backdrop-blur-xl flex flex-col items-center gap-2 select-none"
               >
                 <div className="w-full flex items-center justify-between px-2 pb-1 border-b border-white/10 text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="text-gold-light font-cinzel font-bold uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                      <span>🃏 Thanh Nhặt Bài Nổi Trực Tiếp</span>
-                      <span className="text-text-secondary font-lora text-[10px] italic">
+                    <span className="text-gold-light font-cinzel font-bold uppercase tracking-wider text-xs flex items-center gap-1.5">
+                      <span> Thanh Nhặt Bài Nổi Trực Tiếp</span>
+                      <span className="text-text-secondary font-lora text-xs italic">
                         ({getRoundStyle(currentRoundNumber).label})
                       </span>
                     </span>
@@ -1245,9 +1347,9 @@ export default function FreeTarotWorkspace2D({
                     <button
                       type="button"
                       onClick={onToggleInlineDeckRibbon}
-                      className="text-text-secondary hover:text-gold-light transition-colors text-[10px] font-sans font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 cursor-pointer"
+                      className="text-text-secondary hover:text-gold-light transition-colors text-xs font-sans font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10 cursor-pointer"
                     >
-                      ✖ Ẩn Thanh Bài
+                      <X className="inline h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" /> Ẩn thanh bài
                     </button>
                   )}
                 </div>
@@ -1261,12 +1363,12 @@ export default function FreeTarotWorkspace2D({
         </div>
 
         {showCardControlPanel && (
-          <aside className="w-full sm:w-[320px] flex-shrink-0 border-l border-white/10 bg-[#0d0d1a]/95 p-4 flex flex-col gap-4 shadow-2xl overflow-y-auto scrollbar-thin h-full z-20">
+          <aside className="w-full sm:w-[320px] flex-shrink-0 border-l border-white/10 bg-[var(--bg)]/95 p-4 flex flex-col gap-4 shadow-2xl overflow-y-auto scrollbar-thin h-full z-20">
             <div className="border-b border-white/10 pb-3">
               <h3 className="font-cinzel text-xs font-bold text-gold-light uppercase tracking-wider">
                 Bảng Điều Khiển Lá
               </h3>
-              <p className="text-[10px] text-text-secondary/55 font-lora italic mt-1">
+              <p className="text-xs text-text-secondary/55 font-lora italic mt-1">
                 Chọn một lá trên bàn để ghi chú, đổi nhãn, xoay hoặc mở chi tiết ý nghĩa.
               </p>
             </div>
@@ -1279,18 +1381,20 @@ export default function FreeTarotWorkspace2D({
                       <h4 className="font-cinzel text-sm text-text-primary font-bold truncate">
                         {activeCard.card.nameVi}
                       </h4>
-                      <p className="text-[10px] text-text-secondary/60 font-lora italic truncate">
+                      <p className="text-xs text-text-secondary/60 font-lora italic truncate">
                         {activeCard.card.nameEn} · {activeCard.isReversed ? 'Chiều ngược' : 'Chiều xuôi'}
                       </p>
                     </div>
-                    <span className={`px-2 py-0.5 rounded border text-[8px] font-sans font-bold uppercase tracking-wider ${getRoundStyle(activeCard.round).badge}`}>
+                    <span
+                      className={`px-2 py-0.5 rounded border text-xs font-sans font-bold uppercase tracking-wider ${getRoundStyle(activeCard.round).badge}`}
+                    >
                       V{activeCard.round}
                     </span>
                   </div>
                 </div>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-text-secondary">
+                  <span className="text-xs font-sans font-bold uppercase tracking-wider text-text-secondary">
                     Nhãn vị trí
                   </span>
                   <input
@@ -1302,7 +1406,7 @@ export default function FreeTarotWorkspace2D({
                 </label>
 
                 <label className="flex flex-col gap-1.5 min-h-0">
-                  <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-text-secondary">
+                  <span className="text-xs font-sans font-bold uppercase tracking-wider text-text-secondary">
                     Ghi chú riêng cho lá này
                   </span>
                   <textarea

@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import { Search, X } from 'lucide-react';
+import { cn } from '@/lib/cn';
 
 interface FilterBarProps {
   activeArcana: 'all' | 'major' | 'minor';
@@ -12,6 +14,30 @@ interface FilterBarProps {
   deckId?: string;
 }
 
+const ARCANA_OPTIONS: Array<{ value: 'all' | 'major' | 'minor'; label: string }> = [
+  { value: 'all', label: 'Tất cả' },
+  { value: 'major', label: 'Đại bí ẩn' },
+  { value: 'minor', label: 'Tiểu bí ẩn' },
+];
+
+function suitLabels(deckId?: string): Array<{ value: 'all' | 'wands' | 'cups' | 'swords' | 'pentacles'; label: string }> {
+  return [
+    { value: 'all', label: 'Tất cả chất' },
+    { value: 'wands', label: deckId === 'marseille' ? 'Gậy (Bâtons)' : 'Quyền trượng (Wands)' },
+    { value: 'cups', label: deckId === 'marseille' ? 'Chén (Coupes)' : 'Thánh bôi (Cups)' },
+    { value: 'swords', label: deckId === 'marseille' ? 'Kiếm (Épées)' : 'Kiếm (Swords)' },
+    {
+      value: 'pentacles',
+      label:
+        deckId === 'thoth'
+          ? 'Đĩa tròn (Disks)'
+          : deckId === 'marseille'
+            ? 'Đồng tiền (Deniers)'
+            : 'Tiền vàng (Pentacles)',
+    },
+  ];
+}
+
 export default function FilterBar({
   activeArcana,
   activeSuit,
@@ -21,172 +47,93 @@ export default function FilterBar({
   onSearchChange,
   deckId,
 }: FilterBarProps) {
-  if (deckId === 'lenormand') {
-    return (
-      <div className="w-full bg-bg-surface/50 backdrop-blur-md border border-gold-primary/20 rounded-2xl p-5 md:p-6 mb-8 flex flex-col gap-4 shadow-xl">
-        <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
-          <div className="flex flex-col gap-1">
-            <span className="text-[10px] md:text-xs font-sans text-gold-light font-semibold uppercase tracking-widest">
-              🌿 Lenormand Oracle
-            </span>
-            <span className="text-xs font-lora text-text-secondary italic">
-              36 lá bài biểu tượng cổ điển truyền thống châu Âu
-            </span>
-          </div>
-          <div className="relative flex-1 max-w-md">
-            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-secondary/70">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                stroke="currentColor"
-                className="w-4 h-4"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.637 10.636z"
-                />
-              </svg>
-            </span>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Tìm kiếm lá bài Lenormand..."
-              className="w-full bg-bg-elevated/50 border border-gold-primary/20 focus:border-gold-light focus:outline-none rounded-xl pl-10 pr-4 py-2 text-xs md:text-sm font-lora text-text-primary placeholder:text-text-secondary/50 focus:shadow-[0_0_12px_var(--color-gold-glow)] transition-all duration-200"
-            />
-          </div>
-        </div>
-      </div>
-    );
+  const isLenormand = deckId === 'lenormand';
+
+  const searchBox = (
+    <div className="relative w-full sm:max-w-sm">
+      <Search
+        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+      <input
+        type="text"
+        value={searchQuery}
+        onChange={(e) => onSearchChange(e.target.value)}
+        placeholder={isLenormand ? 'Tìm lá bài Lenormand…' : 'Tìm tên lá bài tiếng Việt hoặc tiếng Anh…'}
+        aria-label="Tìm kiếm lá bài"
+        className="h-11 w-full rounded-full border border-line bg-surface pl-10 pr-10 text-sm text-ink placeholder:text-ink-muted focus:border-gold focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      />
+      {searchQuery && (
+        <button
+          type="button"
+          onClick={() => onSearchChange('')}
+          aria-label="Xóa tìm kiếm"
+          className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-gold-soft hover:text-ink"
+        >
+          <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+
+  if (isLenormand) {
+    return <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">{searchBox}</div>;
   }
 
   return (
-    <div className="w-full bg-bg-surface/50 backdrop-blur-md border border-gold-primary/20 rounded-2xl p-5 md:p-6 mb-8 flex flex-col gap-4 shadow-xl">
-      {/* Row 1: Arcana Filter & Search */}
-      <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
-        {/* Arcana Selector */}
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => onArcanaChange('all')}
-            className={`px-4 py-2 text-xs md:text-sm font-sans font-semibold uppercase tracking-wider rounded-xl transition-all duration-200 cursor-pointer ${
-              activeArcana === 'all'
-                ? 'bg-gold-primary text-bg-deep border border-gold-light shadow-[0_0_10px_var(--color-gold-glow)]'
-                : 'bg-bg-elevated/60 text-text-secondary border border-transparent hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            Tất Cả
-          </button>
-          <button
-            onClick={() => onArcanaChange('major')}
-            className={`px-4 py-2 text-xs md:text-sm font-sans font-semibold uppercase tracking-wider rounded-xl transition-all duration-200 cursor-pointer ${
-              activeArcana === 'major'
-                ? 'bg-gold-primary text-bg-deep border border-gold-light shadow-[0_0_10px_var(--color-gold-glow)]'
-                : 'bg-bg-elevated/60 text-text-secondary border border-transparent hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            Đại Bí Ẩn (Major)
-          </button>
-          <button
-            onClick={() => onArcanaChange('minor')}
-            className={`px-4 py-2 text-xs md:text-sm font-sans font-semibold uppercase tracking-wider rounded-xl transition-all duration-200 cursor-pointer ${
-              activeArcana === 'minor'
-                ? 'bg-gold-primary text-bg-deep border border-gold-light shadow-[0_0_10px_var(--color-gold-glow)]'
-                : 'bg-bg-elevated/60 text-text-secondary border border-transparent hover:border-gold-primary/30 hover:text-text-primary'
-            }`}
-          >
-            Tiểu Bí Ẩn (Minor)
-          </button>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        {/* Arcana segmented */}
+        <div
+          role="group"
+          aria-label="Lọc theo bí ẩn"
+          className="inline-flex w-fit rounded-full border border-line bg-bg-sunken/70 p-1"
+        >
+          {ARCANA_OPTIONS.map((opt) => {
+            const active = activeArcana === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onArcanaChange(opt.value)}
+                className={cn(
+                  'h-9 rounded-full px-4 text-[13px] font-semibold transition-all',
+                  active ? 'bg-surface text-gold shadow-sm' : 'text-ink-secondary hover:text-ink',
+                )}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Search Input */}
-        <div className="relative flex-1 max-w-md">
-          <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-secondary/70">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              className="w-4 h-4"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.637 10.636z"
-              />
-            </svg>
-          </span>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Tìm tên lá bài tiếng Anh hoặc tiếng Việt..."
-            className="w-full bg-bg-elevated/50 border border-gold-primary/20 focus:border-gold-light focus:outline-none rounded-xl pl-10 pr-4 py-2 text-xs md:text-sm font-lora text-text-primary placeholder:text-text-secondary/50 focus:shadow-[0_0_12px_var(--color-gold-glow)] transition-all duration-200"
-          />
-        </div>
+        {searchBox}
       </div>
 
-      {/* Row 2: Minor Arcana Suits Sub-filter (Chỉ hiện khi arcana === 'minor' hoặc 'all') */}
       {activeArcana !== 'major' && (
-        <div className="border-t border-gold-primary/10 pt-4 flex flex-col gap-2 animate-[fadeIn_0.3s_ease-out]">
-          <span className="text-[10px] md:text-xs font-sans text-text-secondary font-semibold uppercase tracking-widest">
-            Lọc theo chất (Minor Suits):
-          </span>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => onSuitChange('all')}
-              className={`px-3 py-1.5 text-xs font-sans tracking-wide rounded-lg transition-all duration-150 cursor-pointer ${
-                activeSuit === 'all'
-                  ? 'bg-gold-light/20 text-gold-light border border-gold-light/50'
-                  : 'bg-bg-elevated/30 text-text-secondary border border-transparent hover:border-gold-primary/20 hover:text-text-primary'
-              }`}
-            >
-              Tất Cả Chất
-            </button>
-            <button
-              onClick={() => onSuitChange('wands')}
-              className={`px-3 py-1.5 text-xs font-sans tracking-wide rounded-lg transition-all duration-150 cursor-pointer ${
-                activeSuit === 'wands'
-                  ? 'bg-gold-light/20 text-gold-light border border-gold-light/50'
-                  : 'bg-bg-elevated/30 text-text-secondary border border-transparent hover:border-gold-primary/20 hover:text-text-primary'
-              }`}
-            >
-              {deckId === 'marseille' ? '🔥 Gậy (Bâtons)' : '🔥 Quyền Trượng (Wands)'}
-            </button>
-            <button
-              onClick={() => onSuitChange('cups')}
-              className={`px-3 py-1.5 text-xs font-sans tracking-wide rounded-lg transition-all duration-150 cursor-pointer ${
-                activeSuit === 'cups'
-                  ? 'bg-gold-light/20 text-gold-light border border-gold-light/50'
-                  : 'bg-bg-elevated/30 text-text-secondary border border-transparent hover:border-gold-primary/20 hover:text-text-primary'
-              }`}
-            >
-              {deckId === 'marseille' ? '💧 Chén (Coupes)' : '💧 Thánh Bôi (Cups)'}
-            </button>
-            <button
-              onClick={() => onSuitChange('swords')}
-              className={`px-3 py-1.5 text-xs font-sans tracking-wide rounded-lg transition-all duration-150 cursor-pointer ${
-                activeSuit === 'swords'
-                  ? 'bg-gold-light/20 text-gold-light border border-gold-light/50'
-                  : 'bg-bg-elevated/30 text-text-secondary border border-transparent hover:border-gold-primary/20 hover:text-text-primary'
-              }`}
-            >
-              {deckId === 'marseille' ? '⚔️ Kiếm (Épées)' : '⚔️ Kiếm (Swords)'}
-            </button>
-            <button
-              onClick={() => onSuitChange('pentacles')}
-              className={`px-3 py-1.5 text-xs font-sans tracking-wide rounded-lg transition-all duration-150 cursor-pointer ${
-                activeSuit === 'pentacles'
-                  ? 'bg-gold-light/20 text-gold-light border border-gold-light/50'
-                  : 'bg-bg-elevated/30 text-text-secondary border border-transparent hover:border-gold-primary/20 hover:text-text-primary'
-              }`}
-            >
-              {deckId === 'thoth' ? '🪙 Đĩa Tròn (Disks)' : (deckId === 'marseille' ? '🪙 Đồng Tiền (Deniers)' : '🪙 Tiền Vàng (Pentacles)')}
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+          <span className="mr-1 text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">Chất bài</span>
+          {suitLabels(deckId).map((opt) => {
+            const active = activeSuit === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSuitChange(opt.value)}
+                className={cn(
+                  'h-8 rounded-full border px-3 text-xs font-medium transition-colors',
+                  active
+                    ? 'border-gold bg-gold-soft text-gold'
+                    : 'border-line bg-surface text-ink-secondary hover:border-gold/60 hover:text-ink',
+                )}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

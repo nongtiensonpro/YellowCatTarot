@@ -132,10 +132,10 @@ export default function WheelOfFateShuffle({ reduceMotion = false }: WheelOfFate
         {/* Orbiting Staggered Runes */}
         {!reduceMotion && (
           <div className="absolute inset-0 animate-[spin_40s_linear_infinite] opacity-60">
-            <span className="absolute top-4 left-1/2 -translate-x-1/2 text-[10px] font-sans text-gold-light tracking-widest">ᛘ</span>
-            <span className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px] font-sans text-gold-light tracking-widest">ᚠ</span>
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[10px] font-sans text-gold-light tracking-widest">ᚦ</span>
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-sans text-gold-light tracking-widest">ᚱ</span>
+            <span className="absolute top-4 left-1/2 -translate-x-1/2 text-xs font-sans text-gold-light tracking-widest">ᛘ</span>
+            <span className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs font-sans text-gold-light tracking-widest">ᚠ</span>
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-xs font-sans text-gold-light tracking-widest">ᚦ</span>
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-sans text-gold-light tracking-widest">ᚱ</span>
           </div>
         )}
 

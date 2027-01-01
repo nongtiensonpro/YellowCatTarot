@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft, BookOpen, Layers, LoaderCircle, X } from 'lucide-react';
 import { getDeck } from '@/lib/deck-registry';
 import { useEntropyCollector } from '@/hooks/useEntropyCollector';
 import {
@@ -469,96 +471,103 @@ export default function ReaderStudioPage() {
   return (
     <div
       onMouseMove={onMouseMove}
-      className="fixed inset-0 z-50 w-screen h-screen overflow-hidden bg-[#0e0805] text-[#fdf0d5] select-none"
+      data-workspace="candle"
+      className="fixed inset-0 z-50 h-screen w-screen select-none overflow-hidden bg-bg text-ink"
     >
-      {/* STEP 1: SETUP MODAL */}
+      {/* STEP 1: SETUP */}
       {step === 'SETUP' && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md font-serif">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
           <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
+            initial={{ scale: 0.96, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-xl max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain p-6 rounded-3xl bg-[#1c120a] border-2 border-[#d4af37]/40 shadow-[0_0_60px_rgba(212,175,55,0.25)] space-y-6 text-center"
+            className="max-h-[calc(100vh-2rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-3xl border border-line bg-surface p-6 text-ink shadow-[0_32px_90px_-30px_rgba(0,0,0,0.8)] sm:p-8"
           >
-            <div className="space-y-2">
-              <span className="text-4xl">🌿</span>
-              <h2 className="text-2xl font-bold text-[#e6c594] tracking-wider font-cinzel">
-                Tarot Reader Studio
-              </h2>
-              <p className="text-xs text-[#b89f80] font-sans">
-                Góc Nhìn Người Đọc Bài Tarot — Bàn Đọc Gỗ Ghibli & Sổ Diễn Giải Cổ Điển
-              </p>
-            </div>
-
-            {/* Question Input */}
-            <div className="space-y-2 text-left font-sans">
-              <label className="text-xs font-bold text-[#e6c594] uppercase tracking-wider flex items-center gap-1.5">
-                <span>💭</span> Câu Hỏi / Chủ Đề Quẻ Bài (Querent Topic)
-              </label>
-              <input
-                type="text"
-                value={setupQuestion}
-                onChange={(e) => setSetupQuestion(e.target.value)}
-                placeholder="Nhập câu hỏi hoặc chủ đề chiêm nghiệm của Querent..."
-                className="w-full p-3.5 rounded-xl bg-[#0f0905] border border-[#d4af37]/30 text-[#fdf0d5] text-xs focus:border-[#d4af37] focus:outline-none transition-colors"
-              />
-            </div>
-
-            {/* Preset Selector */}
-            <div className="space-y-2 text-left font-sans">
-              <label className="text-xs font-bold text-[#e6c594] uppercase tracking-wider flex items-center gap-1.5">
-                <span>📐</span> Chọn Sơ Đồ Trải Bài (Tối đa 13 lá/bàn)
-              </label>
-              <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1 scrollbar-thin">
-                {studioPresets.map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => {
-                      readerAudio.playHover();
-                      setSetupPresetId(p.id);
-                    }}
-                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
-                      setupPresetId === p.id
-                        ? 'bg-[#d4af37]/20 border-[#d4af37] text-[#e6c594] shadow-md'
-                        : 'bg-[#120a05] border-[#d4af37]/20 text-[#a38a6d] hover:border-[#d4af37]/50 hover:text-[#e6c594]'
-                    }`}
-                  >
-                    <span className="text-lg">{p.icon}</span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold truncate">{p.nameVi}</div>
-                      <div className="text-[10px] opacity-75">{p.recommendedCards > 0 ? `${p.recommendedCards} lá` : 'Tự do (tối đa 13)'}</div>
-                    </div>
-                  </button>
-                ))}
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="eyebrow">Góc nhìn người đọc bài</span>
+                <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink">Reader Studio</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+                  Bàn gỗ, ánh nến và sổ diễn giải cổ điển — nơi bạn tự mình đọc bài cho một câu hỏi.
+                </p>
               </div>
+              <Link
+                href="/reading"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-gold hover:text-gold"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                Thoát
+              </Link>
             </div>
 
-            {/* Start Button */}
-            <button
-              onClick={handleStartShuffle}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#d4af37] to-[#f4a261] text-[#1c120a] font-sans font-bold uppercase tracking-widest text-sm shadow-[0_0_25px_rgba(244,162,97,0.5)] hover:scale-[1.02] active:scale-98 transition-all cursor-pointer"
-            >
-              ✦ Trộn Bài & Mở Bàn Đọc ✦
-            </button>
+            <div className="mt-6 space-y-5">
+              {/* Question */}
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="reader-studio-question" className="text-sm font-medium text-ink">
+                  Câu hỏi / chủ đề quẻ bài
+                </label>
+                <input
+                  id="reader-studio-question"
+                  type="text"
+                  value={setupQuestion}
+                  onChange={(e) => setSetupQuestion(e.target.value)}
+                  placeholder="Nhập câu hỏi hoặc chủ đề chiêm nghiệm…"
+                  className="h-12 w-full rounded-xl border border-line bg-bg px-4 text-sm text-ink placeholder:text-ink-muted focus:border-gold focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                />
+              </div>
+
+              {/* Preset selector */}
+              <div className="flex flex-col gap-2">
+                <span className="text-sm font-medium text-ink">Chọn sơ đồ trải bài (tối đa 13 lá/bàn)</span>
+                <div className="grid max-h-56 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                  {studioPresets.map((p) => {
+                    const active = setupPresetId === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          readerAudio.playHover();
+                          setSetupPresetId(p.id);
+                        }}
+                        className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
+                          active
+                            ? 'border-gold bg-gold-soft text-ink'
+                            : 'border-line bg-bg text-ink-secondary hover:border-gold/60 hover:text-ink'
+                        }`}
+                      >
+                        <Layers className="h-4 w-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold">{p.nameVi}</span>
+                          <span className="block text-xs text-ink-muted">
+                            {p.recommendedCards > 0 ? `${p.recommendedCards} lá` : 'Tự do (tối đa 13)'}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleStartShuffle}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gold text-sm font-semibold text-bg transition-all hover:brightness-95 active:scale-[0.99]"
+              >
+                <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                Trộn bài &amp; mở bàn đọc
+              </button>
+            </div>
           </motion.div>
         </div>
       )}
 
-      {/* STEP 2: SHUFFLING OVERLAY */}
+      {/* STEP 2: SHUFFLING */}
       {step === 'SHUFFLING' && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/85 backdrop-blur-md space-y-4 font-serif">
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 3, ease: 'linear' }}
-            className="text-6xl"
-          >
-            🏵️
-          </motion.div>
-          <h3 className="text-xl font-bold text-[#e6c594] tracking-widest uppercase font-cinzel">
-            Đang Trộn Bài Tâm Linh...
-          </h3>
-          <p className="text-xs text-[#b89f80] font-sans">
-            Tích tụ năng lượng entropy & xòe bộ bài lên bàn
-          </p>
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/80 backdrop-blur-sm">
+          <LoaderCircle className="h-10 w-10 animate-spin text-gold" strokeWidth={1.5} aria-hidden="true" />
+          <h3 className="font-display text-2xl font-bold tracking-tight text-ink">Đang trộn bài…</h3>
+          <p className="text-sm text-ink-secondary">Tích tụ năng lượng và xòe bộ bài lên bàn đọc</p>
         </div>
       )}
 
@@ -610,45 +619,48 @@ export default function ReaderStudioPage() {
       {/* Change Layout Preset Modal */}
       <AnimatePresence>
         {showPresetMenu && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm font-serif">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-md p-5 rounded-2xl bg-[#1c120a] border border-[#d4af37]/40 space-y-4"
+              exit={{ scale: 0.96, opacity: 0 }}
+              className="w-full max-w-md space-y-4 rounded-3xl border border-line bg-surface p-5 text-ink shadow-2xl sm:p-6"
             >
-              <div className="flex justify-between items-center border-b border-[#d4af37]/20 pb-3">
-                <h3 className="text-base font-bold text-[#e6c594] font-cinzel">
-                  Đổi Sơ Đồ Trải Bài (Tối đa 13 lá/bàn)
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <h3 className="font-display text-lg font-bold text-ink">
+                  Đổi sơ đồ trải bài
                 </h3>
                 <button
+                  type="button"
                   onClick={handleCloseLayoutMenu}
-                  className="text-[#a38a6d] hover:text-[#e6c594]"
+                  aria-label="Đóng"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-gold-soft hover:text-ink"
                 >
-                  ✕
+                  <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="space-y-2 max-h-64 overflow-y-auto scrollbar-thin font-sans">
+              <div className="flex max-h-72 flex-col gap-2 overflow-y-auto font-sans">
                 {studioPresets.map((p) => (
                   <button
                     key={p.id}
+                    type="button"
                     onClick={() => {
                       readerAudio.playPageTurn();
                       handleUpdatePresetId(p.id);
                       setShowPresetMenu(false);
                     }}
-                    className={`w-full p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
+                    className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition-all ${
                       activeDesk.selectedPresetId === p.id
-                        ? 'bg-[#d4af37]/20 border-[#d4af37] text-[#e6c594]'
-                        : 'bg-[#120a05] border-[#d4af37]/20 text-[#a38a6d] hover:border-[#d4af37]/50'
+                        ? 'border-gold bg-gold-soft text-ink'
+                        : 'border-line bg-bg text-ink-secondary hover:border-gold/60'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
-                      <span>{p.icon}</span>
-                      <span className="text-xs font-bold">{p.nameVi}</span>
-                    </div>
-                    <span className="text-[10px] text-[#b89f80]">{p.recommendedCards > 0 ? `${p.recommendedCards} lá` : 'Tự do (tối đa 13)'}</span>
+                    <span className="flex items-center gap-2 text-sm font-semibold">
+                      <Layers className="h-4 w-4 text-gold" strokeWidth={1.75} aria-hidden="true" />
+                      {p.nameVi}
+                    </span>
+                    <span className="text-xs text-ink-muted">{p.recommendedCards > 0 ? `${p.recommendedCards} lá` : 'Tự do (tối đa 13)'}</span>
                   </button>
                 ))}
               </div>

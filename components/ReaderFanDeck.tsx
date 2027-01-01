@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { Lock, Moon, Plus } from 'lucide-react';
 import { readerAudio } from '@/lib/reader-audio';
 
 interface ReaderFanDeckProps {
@@ -36,14 +37,17 @@ function ReaderFanDeck({
   return (
     <div className="absolute bottom-[-18px] left-1/2 -translate-x-1/2 z-30 pointer-events-auto flex items-end justify-center select-none">
       {isMaxLimitReached && (
-        <div className="absolute -top-12 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[#1c120a]/95 border border-[#d4af37] text-[#e6c594] text-xs font-sans font-bold shadow-2xl flex items-center gap-2 whitespace-nowrap animate-bounce z-50">
-          <span>🔒 Đã đạt tối đa 13 lá bài cho bàn này</span>
+        <div className="absolute -top-12 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-[var(--surface)]/95 border border-[var(--gold)] text-[var(--gold-bright)] text-xs font-sans font-bold shadow-2xl flex items-center gap-2 whitespace-nowrap animate-bounce z-50">
+          <span className="inline-flex items-center gap-1.5">
+            <Lock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" /> Đã đạt tối đa 13 lá bài cho
+            bàn này
+          </span>
           {onCreateNewDesk && (
             <button
               onClick={onCreateNewDesk}
-              className="px-2.5 py-0.5 rounded-full bg-[#d4af37] text-[#1c120a] hover:bg-gold-light font-black text-[10px] uppercase transition-colors cursor-pointer"
+              className="px-2.5 py-0.5 rounded-full bg-[var(--gold)] text-[var(--surface)] hover:bg-gold-light font-black text-xs uppercase transition-colors cursor-pointer"
             >
-              ➕ Trải Bàn Mới
+              <Plus className="inline h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" /> Trải bàn mới
             </button>
           )}
         </div>
@@ -66,12 +70,16 @@ function ReaderFanDeck({
                 transformOrigin: '50% 320%',
                 transform: `rotate(${angle}deg) translateY(${translateY}px)`,
               }}
-              whileHover={shouldReduceMotion ? undefined : {
-                y: -48,
-                scale: 1.12,
-                zIndex: 60,
-                transition: { duration: 0.15 },
-              }}
+              whileHover={
+                shouldReduceMotion
+                  ? undefined
+                  : {
+                      y: -48,
+                      scale: 1.12,
+                      zIndex: 60,
+                      transition: { duration: 0.15 },
+                    }
+              }
               onMouseEnter={() => readerAudio.playHover()}
               onClick={() => {
                 if (disabled) return;
@@ -79,25 +87,27 @@ function ReaderFanDeck({
                 onPickCard(idx);
               }}
               aria-label={`Rút lá bài úp số ${idx + 1}`}
-              className={`absolute bottom-0 w-[64px] sm:w-[92px] h-[110px] sm:h-[160px] rounded-lg shadow-[0_8px_20px_rgba(0,0,0,0.6)] cursor-pointer border border-[#d4af37]/40 bg-transparent p-0 transition-shadow ${
-                disabled ? 'opacity-50 pointer-events-none' : 'hover:shadow-[0_0_25px_rgba(244,162,97,0.75)] hover:border-gold-light'
+              className={`absolute bottom-0 w-[64px] sm:w-[92px] h-[110px] sm:h-[160px] rounded-lg shadow-[0_8px_20px_rgba(0,0,0,0.6)] cursor-pointer border border-[var(--gold)]/40 bg-transparent p-0 transition-shadow ${
+                disabled
+                  ? 'opacity-50 pointer-events-none'
+                  : 'hover:shadow-[0_0_25px_rgba(244,162,97,0.75)] hover:border-gold-light'
               }`}
             >
               {/* Card Back Design (Ghibli Aesthetic Pattern) */}
               <div className="w-full h-full rounded-lg bg-gradient-to-br from-[#1b263b] via-[#0d1b2a] to-[#1b263b] p-1 flex flex-col items-center justify-between overflow-hidden">
-                <div className="w-full h-full rounded border border-[#d4af37]/30 bg-radial from-[#1e3a5f]/40 to-transparent p-1.5 flex flex-col items-center justify-between">
-                  <div className="w-full flex justify-between text-[8px] text-[#e6c594]/60">
-                    <span>✦</span>
-                    <span>✦</span>
-                  </div>
-                  
-                  <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-full border border-[#d4af37]/40 bg-[#0d1b2a] flex items-center justify-center text-[#e6c594] text-xs sm:text-base shadow-inner">
-                    🏵️
+                <div className="w-full h-full rounded border border-[var(--gold)]/30 bg-radial from-[#1e3a5f]/40 to-transparent p-1.5 flex flex-col items-center justify-between">
+                  <div className="w-full flex justify-between text-xs text-[var(--gold-bright)]/60">
+                    <span></span>
+                    <span></span>
                   </div>
 
-                  <div className="w-full flex justify-between text-[8px] text-[#e6c594]/60">
-                    <span>✦</span>
-                    <span>✦</span>
+                  <div className="w-6 h-6 sm:w-9 sm:h-9 rounded-full border border-[var(--gold)]/40 bg-[#0d1b2a] flex items-center justify-center text-[var(--gold-bright)] text-xs sm:text-base shadow-inner">
+                    <Moon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+
+                  <div className="w-full flex justify-between text-xs text-[var(--gold-bright)]/60">
+                    <span></span>
+                    <span></span>
                   </div>
                 </div>
               </div>

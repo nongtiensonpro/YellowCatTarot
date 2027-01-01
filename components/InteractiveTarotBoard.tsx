@@ -36,7 +36,13 @@ interface InteractiveTarotBoardProps {
   onInspectCard?: (card: TarotCardType) => void;
 }
 
-export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSelectParent, onUpdateCard, onInspectCard }: InteractiveTarotBoardProps) {
+export default function InteractiveTarotBoard({
+  cards,
+  selectedParentSlug,
+  onSelectParent,
+  onUpdateCard,
+  onInspectCard,
+}: InteractiveTarotBoardProps) {
   const [draggedCardId, setDraggedCardId] = useState<string | null>(null);
 
   // References for scroll and drag
@@ -51,7 +57,7 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
   // Calculate coordinates dynamically for each card
   const placedCards = useMemo((): PlacedCard[] => {
     const results: PlacedCard[] = [];
-    
+
     // Group children by parent slug to handle fanning/stacking
     const childrenMap: Record<string, string[]> = {};
     cards.forEach((c) => {
@@ -147,14 +153,14 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    
+
     // Auto-scroll to center horizontally smoothly on load (taking zoom into account)
     const targetLeft = (boundaries.width * zoom - container.clientWidth) / 2;
     setTimeout(() => {
       container.scrollTo({
         top: 0,
         left: targetLeft,
-        behavior: 'smooth'
+        behavior: 'smooth',
       });
     }, 300);
   }, [cards.length, boundaries.width]);
@@ -163,7 +169,7 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
   const handleScroll = (direction: 'up' | 'down' | 'left' | 'right' | 'center') => {
     const container = containerRef.current;
     if (!container) return;
-    
+
     const step = 150; // Scroll amount in pixels
     switch (direction) {
       case 'up':
@@ -220,7 +226,7 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
 
   const maxZ = useMemo(
     () => cards.reduce((highest, card) => Math.max(highest, card.zIndex || 0), 0),
-    [cards]
+    [cards],
   );
 
   const beginCardDrag = (event: React.PointerEvent<HTMLDivElement>, card: PlacedCard) => {
@@ -354,9 +360,10 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
     event.preventDefault();
     event.stopPropagation();
 
-    const currentAngle = Math.atan2(event.clientY - drag.centerY, event.clientX - drag.centerX) * (180 / Math.PI);
+    const currentAngle =
+      Math.atan2(event.clientY - drag.centerY, event.clientX - drag.centerX) * (180 / Math.PI);
     const deltaAngle = currentAngle - drag.startAngle;
-    
+
     let newRotation = drag.startRotation + deltaAngle;
     onUpdateCard?.(drag.cardId, { rotation: newRotation });
   };
@@ -380,7 +387,7 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
     const handleWheel = (e: WheelEvent) => {
       if (e.ctrlKey) {
         e.preventDefault();
-        
+
         const rect = scroller.getBoundingClientRect();
         const xClient = e.clientX - rect.left;
         const yClient = e.clientY - rect.top;
@@ -533,7 +540,7 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
       case 'branch-a':
         return 'bg-[#2a9d8f]/20 text-[#48cae4] border-[#2a9d8f]/30';
       case 'branch-b':
-        return 'bg-[#e76f51]/20 text-[#f4a261] border-[#e76f51]/30';
+        return 'bg-[var(--terracotta)]/20 text-[var(--gold)] border-[var(--terracotta)]/30';
       case 'directional':
         return 'bg-[#7209b7]/20 text-[#b5179e] border-[#7209b7]/30';
       case 'advice':
@@ -545,45 +552,53 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
 
   return (
     <div className="w-full relative overflow-hidden rounded-3xl border border-white/[0.05] bg-[#0c0c1b]/35 shadow-[0_8px_32px_rgba(0,0,0,0.5)] flex flex-col">
-      
       {/* Mini-toolbar for layout controls */}
       <div className="flex-shrink-0 flex flex-wrap items-center justify-between gap-2 bg-[#090915]/60 border-b border-white/5 px-4 py-2.5 text-xs font-sans select-none z-30">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-text-secondary/60 italic font-lora">Bàn đối thoại tự do kéo thả & thu phóng</span>
+          <span className="text-xs text-text-secondary/60 italic font-lora">
+            Bàn đối thoại tự do kéo thả & thu phóng
+          </span>
           {placedCards.some((c) => c.x !== undefined || c.rotation !== 0) && (
             <button
               onClick={() => {
                 // Khôi phục lại sơ đồ bài cây ban đầu bằng cách xóa thuộc tính toạ độ tuỳ chỉnh
                 cards.forEach((c) => {
-                  onUpdateCard?.(c.id, { x: undefined, y: undefined, rotation: undefined, zIndex: undefined });
+                  onUpdateCard?.(c.id, {
+                    x: undefined,
+                    y: undefined,
+                    rotation: undefined,
+                    zIndex: undefined,
+                  });
                 });
               }}
-              className="px-2 py-0.5 rounded bg-gold-primary/15 border border-gold-primary/30 hover:bg-gold-primary/30 hover:border-gold-light text-gold-light text-[9px] font-sans font-bold uppercase tracking-wider transition-all cursor-pointer"
+              className="px-2 py-0.5 rounded bg-gold-primary/15 border border-gold-primary/30 hover:bg-gold-primary/30 hover:border-gold-light text-gold-light text-xs font-sans font-bold uppercase tracking-wider transition-all cursor-pointer"
               title="Khôi phục lại sơ đồ bài cây ban đầu"
             >
-              🧩 Sắp Xếp Lại
+              Sắp Xếp Lại
             </button>
           )}
         </div>
-        
+
         {/* Active Card Toolbar controls */}
         {(() => {
           const activeCard = placedCards.find((c) => c.card.slug === selectedParentSlug);
           if (!activeCard) return null;
           return (
             <div className="flex items-center gap-1.5">
-              <span className="text-[9px] text-gold-light/75 font-semibold">Lá đang chọn: {activeCard.card.nameVi}</span>
+              <span className="text-xs text-gold-light/75 font-semibold">
+                Lá đang chọn: {activeCard.card.nameVi}
+              </span>
               <button
                 onClick={() => onUpdateCard?.(activeCard.id, { locked: !activeCard.locked })}
-                className="w-5 h-5 rounded bg-white/5 border border-white/10 hover:border-gold-primary/45 text-text-secondary hover:text-gold-light flex items-center justify-center text-[10px] cursor-pointer"
-                title={activeCard.locked ? "Mở khóa di chuyển" : "Khóa di chuyển"}
+                className="w-5 h-5 rounded bg-white/5 border border-white/10 hover:border-gold-primary/45 text-text-secondary hover:text-gold-light flex items-center justify-center text-xs cursor-pointer"
+                title={activeCard.locked ? 'Mở khóa di chuyển' : 'Khóa di chuyển'}
               >
-                {activeCard.locked ? '🔒' : '🔓'}
+                {activeCard.locked ? '' : ''}
               </button>
               <button
                 onClick={() => onUpdateCard?.(activeCard.id, { rotation: (activeCard.rotation || 0) - 15 })}
                 disabled={activeCard.locked}
-                className="w-5 h-5 rounded bg-white/5 border border-white/10 hover:border-gold-primary/45 text-text-secondary hover:text-gold-light flex items-center justify-center text-[10px] disabled:opacity-30 cursor-pointer"
+                className="w-5 h-5 rounded bg-white/5 border border-white/10 hover:border-gold-primary/45 text-text-secondary hover:text-gold-light flex items-center justify-center text-xs disabled:opacity-30 cursor-pointer"
                 title="Xoay trái"
               >
                 ↺
@@ -591,7 +606,7 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
               <button
                 onClick={() => onUpdateCard?.(activeCard.id, { rotation: (activeCard.rotation || 0) + 15 })}
                 disabled={activeCard.locked}
-                className="w-5 h-5 rounded bg-white/5 border border-white/10 hover:border-gold-primary/45 text-text-secondary hover:text-gold-light flex items-center justify-center text-[10px] disabled:opacity-30 cursor-pointer"
+                className="w-5 h-5 rounded bg-white/5 border border-white/10 hover:border-gold-primary/45 text-text-secondary hover:text-gold-light flex items-center justify-center text-xs disabled:opacity-30 cursor-pointer"
                 title="Xoay phải"
               >
                 ↻
@@ -602,7 +617,7 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
 
         {/* Zoom selector */}
         <div className="flex items-center gap-1.5 ml-auto">
-          <span className="text-[9px] text-text-secondary/60">Zoom:</span>
+          <span className="text-xs text-text-secondary/60">Zoom:</span>
           <input
             type="range"
             min="55"
@@ -611,14 +626,16 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
             onChange={(e) => setZoom(Number(e.target.value) / 100)}
             className="w-16 accent-gold-primary"
           />
-          <span className="text-[9px] text-gold-light font-mono min-w-[32px] text-right">{Math.round(zoom * 100)}%</span>
+          <span className="text-xs text-gold-light font-mono min-w-[32px] text-right">
+            {Math.round(zoom * 100)}%
+          </span>
         </div>
       </div>
 
       {/* Floating Scroll Navigation pad (Bottom-Right D-PAD) */}
       {placedCards.length > 0 && (
         <div className="absolute bottom-4 right-4 flex flex-col items-center gap-1 bg-[#090915]/80 backdrop-blur-md border border-gold-primary/25 rounded-2xl p-2.5 shadow-2xl z-30 select-none">
-          <div className="text-[8px] font-sans font-bold tracking-widest text-gold-light/65 uppercase pb-1 border-b border-white/5 w-full text-center">
+          <div className="text-xs font-sans font-bold tracking-widest text-gold-light/65 uppercase pb-1 border-b border-white/5 w-full text-center">
             Mắt Điều Hướng
           </div>
           <div className="grid grid-cols-3 gap-1 mt-1.5 w-24 h-24 items-center justify-items-center">
@@ -643,11 +660,9 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
             </button>
             <button
               onClick={() => handleScroll('center')}
-              className="w-7 h-7 rounded-lg bg-gold-primary/20 border-2 border-gold-primary hover:bg-gold-primary hover:text-bg-deep text-gold-light active:scale-95 flex items-center justify-center text-[10px] transition-all cursor-pointer shadow-[0_0_8px_rgba(244,162,97,0.2)]"
+              className="w-7 h-7 rounded-lg bg-gold-primary/20 border-2 border-gold-primary hover:bg-gold-primary hover:text-bg-deep text-gold-light active:scale-95 flex items-center justify-center text-xs transition-all cursor-pointer shadow-[0_0_8px_rgba(244,162,97,0.2)]"
               title="Căn Giữa"
-            >
-              🎯
-            </button>
+            ></button>
             <button
               onClick={() => handleScroll('right')}
               className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 hover:border-gold-primary/40 hover:bg-gold-primary/20 text-gold-light active:scale-90 flex items-center justify-center text-xs transition-all cursor-pointer font-bold"
@@ -667,7 +682,7 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
             </button>
             <div />
           </div>
-          <span className="text-[7px] text-text-secondary/40 font-lora italic leading-none pt-1">
+          <span className="text-xs text-text-secondary/40 font-lora italic leading-none pt-1">
             Kéo bài hoặc bấm nút để cuộn
           </span>
         </div>
@@ -714,7 +729,7 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
               <defs>
                 <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#cca43b" stopOpacity="0.8" />
-                  <stop offset="50%" stopColor="#f4a261" stopOpacity="0.6" />
+                  <stop offset="50%" stopColor="var(--gold)" stopOpacity="0.6" />
                   <stop offset="100%" stopColor="#cca43b" stopOpacity="0.8" />
                 </linearGradient>
                 <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
@@ -758,8 +773,8 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
                         strokeDasharray: '8, 8',
                       }}
                     />
-                    <circle cx={px} cy={py} r="3" fill="#f4a261" />
-                    <circle cx={cx} cy={cy} r="3" fill="#f4a261" />
+                    <circle cx={px} cy={py} r="3" fill="var(--gold)" />
+                    <circle cx={cx} cy={cy} r="3" fill="var(--gold)" />
                   </g>
                 );
               })}
@@ -783,12 +798,8 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
                     setDraggedCardId(null);
                   }}
                   className={`absolute touch-none select-none flex flex-col items-center gap-2 ${
-                    isCurrentlyDragged 
-                      ? 'z-30 cursor-grabbing' 
-                      : 'transition-all duration-300 ease-out'
-                  } ${
-                    c.locked ? 'cursor-default' : 'cursor-grab'
-                  } ${isSelectedParent ? 'z-20' : ''}`}
+                    isCurrentlyDragged ? 'z-30 cursor-grabbing' : 'transition-all duration-300 ease-out'
+                  } ${c.locked ? 'cursor-default' : 'cursor-grab'} ${isSelectedParent ? 'z-20' : ''}`}
                   style={{
                     left: `${c.x}px`,
                     top: `${c.y}px`,
@@ -799,11 +810,13 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
                   }}
                 >
                   {/* 3D Glassmorphic Card */}
-                  <div className={`relative group hover:-translate-y-1.5 transition-transform duration-300 rounded-xl ${
-                    isSelectedParent 
-                      ? 'ring-2 ring-gold-primary shadow-[0_0_20px_var(--color-gold-glow)]' 
-                      : ''
-                  }`}>
+                  <div
+                    className={`relative group hover:-translate-y-1.5 transition-transform duration-300 rounded-xl ${
+                      isSelectedParent
+                        ? 'ring-2 ring-gold-primary shadow-[0_0_20px_var(--color-gold-glow)]'
+                        : ''
+                    }`}
+                  >
                     {/* Rotation Handle */}
                     {!c.locked && isSelectedParent && (
                       <div
@@ -811,7 +824,7 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
                         onPointerMove={moveRotateDrag}
                         onPointerUp={endRotateDrag}
                         onPointerCancel={endRotateDrag}
-                        className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-gold-primary hover:bg-gold-light border border-bg-deep flex items-center justify-center text-[10px] text-bg-deep font-bold cursor-alias select-none active:scale-90 transition-all shadow-[0_0_8px_rgba(244,162,97,0.4)] z-30 pointer-events-auto"
+                        className="absolute -top-7 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-gold-primary hover:bg-gold-light border border-bg-deep flex items-center justify-center text-xs text-bg-deep font-bold cursor-alias select-none active:scale-90 transition-all shadow-[0_0_8px_rgba(244,162,97,0.4)] z-30 pointer-events-auto"
                         title="Kéo để xoay lá bài"
                       >
                         ↻
@@ -832,16 +845,16 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
                   {/* Label box */}
                   <div className="flex flex-col items-center gap-0.5 text-center pointer-events-none max-w-[130px] z-20">
                     <span
-                      className={`px-1.5 py-0.5 text-[8px] font-sans font-bold uppercase tracking-wider rounded border ${getRoleBadgeColor(
-                        c.role
+                      className={`px-1.5 py-0.5 text-xs font-sans font-bold uppercase tracking-wider rounded border ${getRoleBadgeColor(
+                        c.role,
                       )}`}
                     >
                       {getRoleLabel(c.role, c.customPositionName)}
                     </span>
-                    <h5 className="font-lora text-[10px] text-white font-semibold truncate w-full px-0.5 drop-shadow-md">
+                    <h5 className="font-lora text-xs text-white font-semibold truncate w-full px-0.5 drop-shadow-md">
                       {c.card.nameVi}
                     </h5>
-                    <span className="text-[8px] text-text-secondary/50 italic leading-none block font-sans">
+                    <span className="text-xs text-text-secondary/50 italic leading-none block font-sans">
                       {c.isReversed ? 'Ngược' : 'Xuôi'}
                     </span>
                   </div>
@@ -851,15 +864,14 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
 
             {placedCards.length === 0 && (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center gap-3">
-                <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-2xl animate-pulse">
-                  🃏
-                </div>
+                <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-2xl animate-pulse"></div>
                 <div>
                   <h3 className="font-cinzel text-gold-light font-bold text-sm tracking-wider">
                     Bàn Trải Bài Trống
                   </h3>
-                  <p className="font-lora text-[11px] text-text-secondary italic max-w-xs mt-1">
-                    Các lá bài rút ra trong quá trình đối thoại cùng Mèo Vàng sẽ tự động hiện lên tại đây với mạng lưới kết nối năng lượng.
+                  <p className="font-lora text-xs text-text-secondary italic max-w-xs mt-1">
+                    Các lá bài rút ra trong quá trình đối thoại cùng Mèo Vàng sẽ tự động hiện lên tại đây với
+                    mạng lưới kết nối năng lượng.
                   </p>
                 </div>
               </div>
@@ -867,7 +879,6 @@ export default function InteractiveTarotBoard({ cards, selectedParentSlug, onSel
           </div>
         </div>
       </div>
-
     </div>
   );
 }

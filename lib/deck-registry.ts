@@ -35,7 +35,7 @@ const rwsInfo: DeckInfo = {
   description: 'The classic 1910 tarot deck by Arthur Edward Waite and Pamela Colman Smith.',
   descriptionVi: 'Bộ bài Tarot cổ điển phổ biến nhất thế giới được vẽ bởi Pamela Colman Smith dưới sự chỉ dẫn của Arthur Edward Waite vào năm 1910.',
   totalCards: 78,
-  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg',
+  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.webp',
   previewImagePath: '/cards/MajorArcana/TheFool.webp'
 };
 
@@ -46,8 +46,8 @@ const thothInfo: DeckInfo = {
   description: 'The Crowley Thoth Tarot deck painted by Lady Frieda Harris, featuring Kabbalistic and astrological attributions.',
   descriptionVi: 'Bộ bài huyền học sâu sắc do Aleister Crowley sáng tạo và Lady Frieda Harris vẽ trong vòng 5 năm, tích hợp Kabbalah, Chiêm tinh học và Giả kim thuật.',
   totalCards: 78,
-  cardBackPath: '/Thoth_Tarot/thoth-reverse-of-cards_6243764710_l.jpg',
-  previewImagePath: '/Thoth_Tarot/thoth-trumps-00-the-fool_6242948151_l.jpg'
+  cardBackPath: '/Thoth_Tarot/thoth-reverse-of-cards_6243764710_l.webp',
+  previewImagePath: '/Thoth_Tarot/thoth-trumps-00-the-fool_6242948151_l.webp'
 };
 
 const marseilleInfo: DeckInfo = {
@@ -57,8 +57,8 @@ const marseilleInfo: DeckInfo = {
   description: 'The classic Tarot de Marseille deck, featuring historical French woodcut designs.',
   descriptionVi: 'Bộ bài Tarot de Marseille cổ điển mang tính lịch sử vương quyền của Pháp thế kỷ 18, nổi tiếng với các nét vẽ khắc gỗ mộc mạc và phong cách bói toán nguyên bản.',
   totalCards: 78,
-  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg',
-  previewImagePath: '/Tarot_de_Marseille/marseille-arcanes-majeurs-01-le-bateleur_6243960859_l.jpg'
+  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.webp',
+  previewImagePath: '/Tarot_de_Marseille/marseille-arcanes-majeurs-01-le-bateleur_6243960859_l.webp'
 };
 
 const lenormandInfo: DeckInfo = {
@@ -68,8 +68,8 @@ const lenormandInfo: DeckInfo = {
   description: 'The classic Lenormand oracle deck with 36 symbolic cards.',
   descriptionVi: 'Bộ bài tiên tri Lenormand cổ điển gồm 36 lá bài biểu tượng gần gũi, giúp giải quyết các khía cạnh cụ thể, thực tế trong cuộc sống hàng ngày.',
   totalCards: 36,
-  cardBackPath: '/Lenormand/cardback.png',
-  previewImagePath: '/Lenormand/D01.png'
+  cardBackPath: '/Lenormand/cardback.webp',
+  previewImagePath: '/Lenormand/D01.webp'
 };
 
 const lightSeersInfo: DeckInfo = {
@@ -79,8 +79,8 @@ const lightSeersInfo: DeckInfo = {
   description: 'A contemporary tarot deck featuring detailed Bohemian and spiritual artwork by Chris-Anne.',
   descriptionVi: 'Bộ bài Tarot đương đại với phong cách nghệ thuật Bohemian phóng khoáng, mang tính chữa lành và đánh thức tâm linh sâu sắc của tác giả Chris-Anne.',
   totalCards: 78,
-  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg',
-  previewImagePath: '/Light_Seers_Tarot/T00_TheFool.jpg'
+  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.webp',
+  previewImagePath: '/Light_Seers_Tarot/T00_TheFool.webp'
 };
 
 const modernWitchInfo: DeckInfo = {
@@ -90,8 +90,8 @@ const modernWitchInfo: DeckInfo = {
   description: 'A modern, fashionable, and feminist take on the classic Rider-Waite-Smith deck by Lisa Sterle.',
   descriptionVi: 'Bộ bài Tarot đương đại, thời trang và mang đậm tinh thần nữ quyền của tác giả Lisa Sterle, làm mới hoàn toàn biểu tượng cổ điển RWS dưới lăng kính hiện đại.',
   totalCards: 78,
-  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg',
-  previewImagePath: '/Modern_Witch_Tarot/MW00_TheFool.jpg'
+  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.webp',
+  previewImagePath: '/Modern_Witch_Tarot/MW00_TheFool.webp'
 };
 
 const yoloInfo: DeckInfo = {
@@ -101,8 +101,8 @@ const yoloInfo: DeckInfo = {
   description: 'A bold, vibrant, and fun modern Rider-Waite-Smith-inspired tarot deck.',
   descriptionVi: 'Bộ bài Tarot lấy cảm hứng từ RWS với phong cách trẻ trung, phá cách và ngập tràn năng lượng YOLO năng động.',
   totalCards: 78,
-  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg',
-  previewImagePath: '/YOLO_Tarot/YOLO00_TheFool.jpg'
+  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.webp',
+  previewImagePath: '/YOLO_Tarot/YOLO00_TheFool.webp'
 };
 
 const kittycornInfo: DeckInfo = {
@@ -112,8 +112,8 @@ const kittycornInfo: DeckInfo = {
   description: 'A cute, whimsical, and colorful tarot deck featuring adorable kittycorns.',
   descriptionVi: 'Bộ bài Tarot vô cùng đáng yêu, tươi sáng và tràn ngập phép màu với hình ảnh những chú mèo một sừng Kittycorn tinh nghịch.',
   totalCards: 78,
-  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg',
-  previewImagePath: '/Kittycorn_Tarot/KC00_TheFool.jpg'
+  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.webp',
+  previewImagePath: '/Kittycorn_Tarot/KC00_TheFool.webp'
 };
 
 const moonlightSenshiInfo: DeckInfo = {
@@ -123,8 +123,8 @@ const moonlightSenshiInfo: DeckInfo = {
   description: 'A magical Sailor Moon-inspired tarot deck.',
   descriptionVi: 'Bộ bài Tarot đầy lung linh lấy cảm hứng từ thế giới Thủy Thủ Mặt Trăng (Sailor Moon) phép thuật, mang lại năng lượng chiến binh bảo vệ công lý và tình yêu.',
   totalCards: 78,
-  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.jpg',
-  previewImagePath: '/Moonlight_Senshi_Tarot/MS00_TheFool.jpg'
+  cardBackPath: '/cards/Backofthecard/Waite–Smith_Tarot_Roses_and_Lilies_cropped.webp',
+  previewImagePath: '/Moonlight_Senshi_Tarot/MS00_TheFool.webp'
 };
 
 

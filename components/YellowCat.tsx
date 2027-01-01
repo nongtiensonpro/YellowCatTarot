@@ -1095,7 +1095,7 @@ export default function YellowCat({
               <motion.text
                 x="156" y="52"
                 fill="#ffd166"
-                className="text-[9px] font-sans font-bold"
+                className="text-xs font-sans font-bold"
                 animate={{ y: [52, 35, 30], opacity: [0, 1, 0], scale: [0.8, 1.2, 0.8] }}
                 transition={{ duration: isDrowsy ? 4.5 : 3, repeat: Infinity, delay: 1.2, ease: "easeOut" }}
               >
@@ -1104,7 +1104,7 @@ export default function YellowCat({
               <motion.text
                 x="132" y="42"
                 fill="#ffd166"
-                className="text-[10px] font-sans font-bold"
+                className="text-xs font-sans font-bold"
                 animate={{ y: [42, 25, 20], opacity: [0, 1, 0], scale: [0.8, 1.2, 0.8] }}
                 transition={{ duration: isDrowsy ? 4.5 : 3, repeat: Infinity, delay: 2.4, ease: "easeOut" }}
               >
@@ -1865,7 +1865,7 @@ export default function YellowCat({
             </p>
             
             {/* ── HOÀNG KIM: Hiển thị Ambient Theme + Lá bài được nhuộm màu ── */}
-            <span className="block text-[8px] text-text-secondary/30 text-center font-sans tracking-widest uppercase mt-1">
+            <span className="block text-xs text-text-secondary/30 text-center font-sans tracking-widest uppercase mt-1">
               {ambientThemeName} · {season === 'spring' ? 'Mùa Xuân' : season === 'summer' ? 'Mùa Hạ' : season === 'autumn' ? 'Mùa Thu' : 'Mùa Đông'}
               {currentCard && ` · ${currentCard.arcana === 'major' ? 'Ẩn Chính' : 'Ẩn Phụ'}`}
             </span>
@@ -1887,7 +1887,7 @@ export default function YellowCat({
       {isClient && showControls && (
         <div className="mt-4 w-full max-w-[260px] md:max-w-[300px] bg-white/10 dark:bg-black/30 backdrop-blur-md border border-white/20 dark:border-white/10 rounded-2xl p-3 shadow-xl text-text-primary flex flex-col gap-2.5 z-20">
           {/* Hàng 1: Chỉ số Hunger & Bond Level */}
-          <div className="flex justify-between items-center text-[10px] md:text-xs">
+          <div className="flex justify-between items-center text-xs md:text-xs">
             <div className="flex items-center gap-1">
               <span>🐟 Đói:</span>
               <span className="font-bold">{gamification?.hunger}%</span>
@@ -1928,7 +1928,7 @@ export default function YellowCat({
           </div>
 
           {/* Hàng 3: Phụ kiện & Hình thái (chỉ hiện nếu đã mở khóa) */}
-          <div className="border-t border-white/10 pt-2 flex flex-col gap-1.5 text-[10px] md:text-xs text-text-secondary">
+          <div className="border-t border-white/10 pt-2 flex flex-col gap-1.5 text-xs md:text-xs text-text-secondary">
             {/* Phụ kiện */}
             <div className="flex justify-between items-center">
               <span>Trang bị:</span>
@@ -2004,7 +2004,7 @@ export default function YellowCat({
                     title="Mèo Shadow"
                   />
                 ) : (
-                  <div className="w-4 h-4 rounded-full bg-slate-800/20 border border-dashed border-white/20 flex items-center justify-center text-[8px] cursor-not-allowed opacity-40" title="Khóa (Cấp 3)">🔒</div>
+                  <div className="w-4 h-4 rounded-full bg-slate-800/20 border border-dashed border-white/20 flex items-center justify-center text-xs cursor-not-allowed opacity-40" title="Khóa (Cấp 3)">🔒</div>
                 )}
 
                 {/* Tiên tri (Cấp 4) */}
@@ -2021,7 +2021,7 @@ export default function YellowCat({
                     title="Mèo Tiên Tri"
                   />
                 ) : (
-                  <div className="w-4 h-4 rounded-full bg-slate-100/20 border border-dashed border-white/20 flex items-center justify-center text-[8px] cursor-not-allowed opacity-40" title="Khóa (Cấp 4)">🔒</div>
+                  <div className="w-4 h-4 rounded-full bg-slate-100/20 border border-dashed border-white/20 flex items-center justify-center text-xs cursor-not-allowed opacity-40" title="Khóa (Cấp 4)">🔒</div>
                 )}
               </div>
             </div>

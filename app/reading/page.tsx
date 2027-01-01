@@ -1,206 +1,161 @@
-'use client';
-
-import React, { useEffect } from 'react';
+import type { Metadata } from 'next';
+import React from 'react';
 import Link from 'next/link';
-import YellowCat from '@/components/YellowCat';
-import { useApiKey } from '@/components/ApiKeyProvider';
+import { ArrowRight, KeyRound, MessageCircle, Sparkles, Star } from 'lucide-react';
+import SpreadDiagram, { type SpreadDiagramVariant } from '@/components/SpreadDiagram';
+import AppFooter from '@/components/layout/AppFooter';
+
+export const metadata: Metadata = {
+  title: 'Trải bài Tarot',
+  description:
+    'Chọn kiểu trải bài phù hợp: Một lá, Ba lá, Celtic Cross, Đối thoại cùng Mèo Vàng, Bàn trải tự do hoặc Reader Studio.',
+};
+
+interface ReadingMode {
+  href: string;
+  title: string;
+  desc: string;
+  meta: string;
+  diagram: SpreadDiagramVariant;
+  badge?: string;
+  accent?: boolean;
+}
+
+const MODES: ReadingMode[] = [
+  {
+    href: '/reading/single',
+    title: 'Một lá',
+    desc: 'Một thông điệp cô đọng cho câu hỏi nhanh hoặc năng lượng của ngày hôm nay.',
+    meta: '~1 phút',
+    diagram: 'single',
+  },
+  {
+    href: '/reading/three-card',
+    title: 'Ba lá',
+    desc: 'Quá khứ — Hiện tại — Tương lai, nhìn trọn dòng chảy của câu chuyện.',
+    meta: '~3 phút',
+    diagram: 'three',
+    badge: 'Phổ biến',
+  },
+  {
+    href: '/reading/celtic-cross',
+    title: 'Celtic Cross',
+    desc: 'Mười lá bài kinh điển để bóc tách toàn diện một vấn đề phức tạp.',
+    meta: '~8 phút',
+    diagram: 'celtic',
+  },
+  {
+    href: '/reading/interactive',
+    title: 'Đối thoại cùng Mèo Vàng',
+    desc: 'Vừa trò chuyện vừa nhặt thêm bài, rẽ nhánh tới 20 lá để gỡ từng nút thắt.',
+    meta: 'Chuyên sâu',
+    diagram: 'chat',
+    badge: 'Mới',
+    accent: true,
+  },
+  {
+    href: '/reading/free',
+    title: 'Bàn trải tự do',
+    desc: 'Tự nhặt bài, kéo thả, xoay, khóa và ghi chú từng lá theo cách của bạn.',
+    meta: 'Tự luận giải',
+    diagram: 'free',
+  },
+  {
+    href: '/reading/reader-studio',
+    title: 'Reader Studio',
+    desc: 'Hóa thân thành người đọc bài bên bàn gỗ, ánh nến và sổ ghi chép Grimoire.',
+    meta: 'Trải nghiệm',
+    diagram: 'studio',
+    badge: 'Mới',
+  },
+];
 
 export default function ReadingHub() {
-  const { setBackgroundTheme } = useApiKey();
-
-  useEffect(() => {
-    setBackgroundTheme('mystic-night');
-  }, [setBackgroundTheme]);
-
   return (
-    <div className="flex-1 w-full bg-transparent py-8 px-4 sm:px-6 lg:px-8 select-none flex flex-col items-center">
-      <div className="w-full max-w-4xl flex flex-col gap-8 items-stretch mt-4">
-        
-        {/* Title */}
-        <div className="text-center border-b border-gold-primary/10 pb-5">
-          <h1 className="font-cinzel text-2xl md:text-3xl font-extrabold text-gold-primary tracking-wider drop-shadow-[0_0_8px_var(--color-gold-glow)]">
-            Không Gian Trải Bài Tarot
-          </h1>
-          <p className="font-lora text-xs md:text-sm text-text-secondary italic mt-1.5">
-            Lựa chọn hình thức rút bài thích hợp để giải đáp những thắc mắc sâu thẳm trong lòng.
-          </p>
+    <div className="flex flex-1 flex-col">
+      <div className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        {/* Header */}
+        <div className="flex flex-col gap-4 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="eyebrow">Không gian trải bài</span>
+            <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+              Hôm nay, bạn muốn hỏi điều gì?
+            </h1>
+            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-secondary">
+              Chọn cách trải bài hợp với câu hỏi và thời gian của bạn. Mỗi kiểu đều có thể rút bài ngay, xem nghĩa
+              từng lá và nhận luận giải từ Mèo Vàng.
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-xs text-ink-secondary">
+            <KeyRound className="h-3.5 w-3.5 text-gold" strokeWidth={1.75} aria-hidden="true" />
+            Luận giải AI dùng API key trong Cài đặt
+          </div>
         </div>
 
-        {/* Content Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mt-2">
-          
-          {/* Mèo Vàng character (4/12 size) */}
-          <div className="lg:col-span-4 flex flex-col items-center justify-center p-4">
-            <YellowCat
-              state="idle"
-              size="lg"
-              speechBubble="Bạn muốn cùng Mèo Vàng lắng nghe lời chỉ dẫn nào của vũ trụ hôm nay? Hãy chọn một kiểu trải bài nhé! 🐱✨"
-              className="mt-14"
-            />
-          </div>
-
-          {/* Spreads Selector list (8/12 size) */}
-          <div className="lg:col-span-8 flex flex-col gap-4">
-            
-            {/* Option 1: Single Card Spread */}
+        {/* Mode grid */}
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {MODES.map((mode) => (
             <Link
-              href="/reading/single"
-              className="group bg-bg-surface/30 border border-gold-primary/20 hover:border-gold-light/60 rounded-2xl p-5 shadow-xl flex gap-5 items-center transition-all duration-300 hover:-translate-y-1 hover:bg-bg-surface/50 hover:shadow-[0_0_15px_rgba(244,162,97,0.15)] cursor-pointer"
+              key={mode.href}
+              href={mode.href}
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-surface p-6 shadow-[var(--shadow-warm)] transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-[var(--shadow-lift)] ${
+                mode.accent ? 'border-gold/50' : 'border-line'
+              }`}
             >
-              <div className="w-12 h-16 rounded-lg bg-gold-primary/10 border border-gold-primary/30 flex items-center justify-center text-gold-primary text-xl font-bold font-sans group-hover:bg-gold-primary/25 transition-all">
-                1
+              {mode.accent && (
+                <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-gold-soft blur-2xl" aria-hidden="true" />
+              )}
+              <div className="relative">
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <SpreadDiagram variant={mode.diagram} className="h-28 w-44 -ml-2 text-gold" />
+                  {mode.badge && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 bg-gold-soft px-2.5 py-1 text-xs font-semibold text-gold">
+                      {mode.badge === 'Phổ biến' ? (
+                        <Star className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+                      ) : (
+                        <Sparkles className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+                      )}
+                      {mode.badge}
+                    </span>
+                  )}
+                </div>
+                <h2 className="font-display text-2xl font-bold tracking-tight text-ink group-hover:text-gold">
+                  {mode.title}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{mode.desc}</p>
               </div>
-              <div className="flex-1 flex flex-col gap-1 text-left font-lora">
-                <h3 className="font-cinzel font-bold text-base md:text-lg text-text-primary group-hover:text-gold-light transition-colors">
-                  Rút Bài Một Lá (Single Card)
-                </h3>
-                <p className="text-xs md:text-sm text-text-secondary leading-relaxed">
-                  Nhận một thông điệp cô đọng, tập trung trực tiếp giải đáp nhanh cho câu hỏi hoặc năng lượng chung của ngày hôm nay.
-                </p>
-              </div>
-              <div className="text-gold-primary group-hover:translate-x-1.5 transition-transform duration-200">
-                ➔
-              </div>
-            </Link>
-
-            {/* Option 2: Three Card Spread */}
-            <Link
-              href="/reading/three-card"
-              className="group bg-bg-surface/30 border border-gold-primary/20 hover:border-gold-light/60 rounded-2xl p-5 shadow-xl flex gap-5 items-center transition-all duration-300 hover:-translate-y-1 hover:bg-bg-surface/50 hover:shadow-[0_0_15px_rgba(244,162,97,0.15)] cursor-pointer"
-            >
-              <div className="w-12 h-16 rounded-lg bg-gold-primary/10 border border-gold-primary/30 flex items-center justify-center text-gold-primary text-xl font-bold font-sans group-hover:bg-gold-primary/25 transition-all">
-                3
-              </div>
-              <div className="flex-1 flex flex-col gap-1 text-left font-lora">
-                <h3 className="font-cinzel font-bold text-base md:text-lg text-text-primary group-hover:text-gold-light transition-colors">
-                  Trải Ba Lá (Quá Khứ - Hiện Tại - Tương Lai)
-                </h3>
-                <p className="text-xs md:text-sm text-text-secondary leading-relaxed">
-                  Xem xét tiến trình thời gian và dòng chảy nguyên nhân - kết quả của câu chuyện để tìm phương án giải quyết tối ưu.
-                </p>
-              </div>
-              <div className="text-gold-primary group-hover:translate-x-1.5 transition-transform duration-200">
-                ➔
-              </div>
-            </Link>
-
-            {/* Option 3: Celtic Cross Spread */}
-            <Link
-              href="/reading/celtic-cross"
-              className="group bg-bg-surface/30 border border-gold-primary/20 hover:border-gold-light/60 rounded-2xl p-5 shadow-xl flex gap-5 items-center transition-all duration-300 hover:-translate-y-1 hover:bg-bg-surface/50 hover:shadow-[0_0_15px_rgba(244,162,97,0.15)] cursor-pointer"
-            >
-              <div className="w-12 h-16 rounded-lg bg-gold-primary/10 border border-gold-primary/30 flex items-center justify-center text-gold-primary text-xl font-bold font-sans group-hover:bg-gold-primary/25 transition-all">
-                10
-              </div>
-              <div className="flex-1 flex flex-col gap-1 text-left font-lora">
-                <h3 className="font-cinzel font-bold text-base md:text-lg text-text-primary group-hover:text-gold-light transition-colors">
-                  Trải Bài Celtic Cross (10 Lá)
-                </h3>
-                <p className="text-xs md:text-sm text-text-secondary leading-relaxed">
-                  Kiểu trải bài cổ điển kinh điển và sâu sắc bậc nhất thế giới, giúp phân tích đa chiều toàn diện mọi ngóc ngách vấn đề phức tạp.
-                </p>
-              </div>
-              <div className="text-gold-primary group-hover:translate-x-1.5 transition-transform duration-200">
-                ➔
-              </div>
-            </Link>
-
-            {/* Option 4: Interactive Tarot Reading (Special Mode) */}
-            <Link
-              href="/reading/interactive"
-              className="group bg-bg-surface/35 border border-gold-primary/30 hover:border-gold-light rounded-2xl p-5 shadow-2xl flex gap-5 items-center transition-all duration-300 hover:-translate-y-1 hover:bg-bg-surface/60 hover:shadow-[0_0_20px_rgba(212,163,89,0.25)] cursor-pointer relative overflow-hidden"
-            >
-              {/* Gold light shine effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-gold-primary/0 via-gold-primary/5 to-gold-primary/0 -translate-x-full group-hover:animate-[shimmer_2s_infinite] pointer-events-none" />
-              
-              <div className="w-12 h-16 rounded-lg bg-gold-primary/15 border-2 border-gold-primary/40 flex items-center justify-center text-gold-light text-xl font-bold font-sans group-hover:bg-gold-primary/30 group-hover:border-gold-light transition-all shadow-[0_0_8px_rgba(244,162,97,0.15)] relative">
-                <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-light opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-gold-primary"></span>
+              <div className="relative mt-6 flex items-center justify-between text-sm">
+                <span className="text-ink-muted">{mode.meta}</span>
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink-secondary transition-colors group-hover:border-gold group-hover:bg-gold group-hover:text-bg">
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>
-                💬
-              </div>
-              <div className="flex-1 flex flex-col gap-1 text-left font-lora">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-cinzel font-bold text-base md:text-lg text-gold-light group-hover:text-white transition-colors">
-                    Đối Thoại & Nhặt Bài Động (Chế độ Nâng cao)
-                  </h3>
-                  <span className="px-2 py-0.5 text-[8px] font-sans font-bold tracking-widest rounded bg-gold-primary/10 border border-gold-primary/35 text-gold-light uppercase animate-[pulse_3s_infinite] select-none">
-                    BETA · THỬ NGHIỆM 🧪
-                  </span>
-                </div>
-                <p className="text-xs md:text-sm text-text-secondary leading-relaxed">
-                  Cuộc hội thoại chiều sâu cùng Mèo Vàng. Vừa trò chuyện, vừa nhặt bài làm rõ hoặc rẽ nhánh cây động lên tới 20 lá để tháo gỡ mọi nút thắt. <span className="text-[10px] text-gold-primary/60 font-lora italic font-medium block mt-0.5">(Tính năng đang trong giai đoạn thử nghiệm để tối ưu hiệu năng)</span>
-                </p>
-              </div>
-              <div className="text-gold-light group-hover:translate-x-1.5 transition-transform duration-200">
-                ➔
               </div>
             </Link>
-
-            {/* Option 5: Free Tarot Reading Mode */}
-            <Link
-              href="/reading/free"
-              className="group bg-bg-surface/30 border border-gold-primary/20 hover:border-gold-light/60 rounded-2xl p-5 shadow-xl flex gap-5 items-center transition-all duration-300 hover:-translate-y-1 hover:bg-bg-surface/50 hover:shadow-[0_0_15px_rgba(244,162,97,0.15)] cursor-pointer relative overflow-hidden"
-            >
-              {/* Shimmer light effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:animate-[shimmer_2.5s_infinite] pointer-events-none" />
-              
-              <div className="w-12 h-16 rounded-lg bg-gold-primary/10 border border-gold-primary/30 flex items-center justify-center text-gold-primary text-xl font-bold font-sans group-hover:bg-gold-primary/25 transition-all">
-                🎨
-              </div>
-              <div className="flex-1 flex flex-col gap-1 text-left font-lora">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-cinzel font-bold text-base md:text-lg text-text-primary group-hover:text-gold-light transition-colors">
-                    Không Gian Trải Nghiệm Tarot Tự Do
-                  </h3>
-                  <span className="px-2 py-0.5 text-[8px] font-sans font-semibold tracking-wider rounded bg-white/5 border border-white/10 text-text-secondary uppercase select-none">
-                    Tự Luận Giải ✏️
-                  </span>
-                </div>
-                <p className="text-xs md:text-sm text-text-secondary leading-relaxed">
-                  Không gian mở để nhặt bài qua 3 vòng, kéo thả tự do, xoay/khóa/ghi chú từng lá và lưu lại toàn bộ cảm nhận trong phiên.
-                </p>
-              </div>
-              <div className="text-gold-primary group-hover:translate-x-1.5 transition-transform duration-200">
-                ➔
-              </div>
-            </Link>
-
-            {/* Option 6: Tarot Reader Studio Mode (Ghibli First Person POV) */}
-            <Link
-              href="/reading/reader-studio"
-              className="group bg-gradient-to-r from-[#24170e]/80 via-[#281b12]/90 to-[#1c120a]/80 border-2 border-[#d4af37]/40 hover:border-[#d4af37] rounded-2xl p-5 shadow-2xl flex gap-5 items-center transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_25px_rgba(212,175,55,0.3)] cursor-pointer relative overflow-hidden"
-            >
-              {/* Warm candle shimmer effect */}
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#f4a261]/10 to-transparent -translate-x-full group-hover:animate-[shimmer_2s_infinite] pointer-events-none" />
-              
-              <div className="w-12 h-16 rounded-lg bg-[#d4af37]/20 border border-[#d4af37]/60 flex items-center justify-center text-[#e6c594] text-2xl font-bold font-sans group-hover:bg-[#d4af37]/35 transition-all shadow-inner">
-                🌿
-              </div>
-              <div className="flex-1 flex flex-col gap-1 text-left font-lora">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-cinzel font-bold text-base md:text-lg text-[#e6c594] group-hover:text-white transition-colors">
-                    Bàn Đọc Bài Ghibli (Reader Studio)
-                  </h3>
-                  <span className="px-2 py-0.5 text-[8px] font-sans font-bold tracking-widest rounded bg-[#d4af37]/20 border border-[#d4af37]/40 text-[#e6c594] uppercase select-none">
-                    MỚI · READER POV 🔮
-                  </span>
-                </div>
-                <p className="text-xs md:text-sm text-[#c4aa8a] leading-relaxed">
-                  Hóa thân thành Người Đọc Bài với góc nhìn thứ nhất — Bàn gỗ sồi cổ điển, ánh nến lung linh, xòe bài hình quạt mượt mà, âm thanh sinh động và Sổ Ghi Chép Grimoire.
-                </p>
-              </div>
-              <div className="text-[#e6c594] group-hover:translate-x-1.5 transition-transform duration-200">
-                ➔
-              </div>
-            </Link>
-
-          </div>
-
+          ))}
         </div>
 
+        {/* Guide tip */}
+        <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-line bg-surface/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-soft text-gold">
+              <MessageCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              <span className="font-semibold text-ink">Chưa biết bắt đầu từ đâu?</span> Một lá là đủ cho câu hỏi
+              nhanh. Ba lá hợp với những câu chuyện đang chuyển động. Còn khi lòng còn nhiều nút thắt, hãy thử
+              Đối thoại cùng Mèo Vàng.
+            </p>
+          </div>
+          <Link
+            href="/reading/three-card"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-gold transition-colors hover:text-ink"
+          >
+            Bắt đầu với Ba lá
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
+      <AppFooter />
     </div>
   );
 }

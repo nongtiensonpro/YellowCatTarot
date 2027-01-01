@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, KeyRound, RotateCcw, Sparkles, Wand2 } from 'lucide-react';
 import { getRandomCards, TarotCard as TarotCardType } from '@/lib/cards-data';
 import { spreadTypes } from '@/lib/spreads';
 import { interpretCards, CardReading, createUserPrompt } from '@/lib/gemini';
@@ -12,6 +13,8 @@ import CardDeck from '@/components/CardDeck';
 import YellowCat, { YellowCatState } from '@/components/YellowCat';
 import AIInterpretation from '@/components/AIInterpretation';
 import CardInspector from '@/components/CardInspector';
+import ReadingStepper from '@/components/reading/ReadingStepper';
+import { Button, buttonClasses } from '@/components/ui/Button';
 
 type FlowStep = 'INPUT' | 'SHUFFLING' | 'PICKING' | 'RESULT' | 'INTERPRETING' | 'COMPLETE';
 
@@ -24,38 +27,25 @@ export default function ThreeCardReading() {
   }, [setBackgroundTheme]);
 
   const [weatherEffect, setWeatherEffect] = useState<'wind' | 'sun' | 'fog' | null>(null);
-
-  // React state
   const [step, setStep] = useState<FlowStep>('INPUT');
   const [userQuestion, setUserQuestion] = useState('');
-
-  // Cards state
-  const [deckCount, setDeckCount] = useState(78);
+  const [deckCount] = useState(78);
   const [drawnCards, setDrawnCards] = useState<{
     card: TarotCardType;
     isReversed: boolean;
     isFlipped: boolean;
   }[]>([]);
-  
-  // Cache để chuẩn bị bài trước lúc xáo bài
   const [preparedCards, setPreparedCards] = useState<{ card: TarotCardType; isReversed: boolean }[]>([]);
-
-  // Selected card for high-resolution inspection
   const [selectedInspectCard, setSelectedInspectCard] = useState<TarotCardType | null>(null);
-
-  // AI states
   const [aiInterpretation, setAiInterpretation] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
   const [userPrompt, setUserPrompt] = useState('');
-
-  // ── HOÀNG KIM: Theo dõi vị trí hover và lá bài hiện tại ──
   const [hoveredCardIdx, setHoveredCardIdx] = useState<number | null>(null);
+  const [missingKey, setMissingKey] = useState(false);
 
   const latestFlippedCard = React.useMemo(() => {
     const flipped = drawnCards.filter((c) => c.isFlipped);
-    
-    // Nếu đang hover vào một vị trí bài
     if (hoveredCardIdx !== null) {
       const cardAtHover = drawnCards[hoveredCardIdx];
       return {
@@ -66,7 +56,6 @@ export default function ThreeCardReading() {
         positionIndex: hoveredCardIdx,
       };
     }
-    
     if (flipped.length === 0) return undefined;
     const latest = flipped[flipped.length - 1];
     return {
@@ -78,75 +67,66 @@ export default function ThreeCardReading() {
     };
   }, [drawnCards, hoveredCardIdx]);
 
-  // Đồng bộ Mèo Vàng theo bước hiện tại
   const getCatProps = (): { state: YellowCatState; speech: string } => {
     switch (step) {
       case 'INPUT':
         return {
           state: 'idle',
-          speech: 'Trải bài 3 lá giúp soi rọi Quá Khứ, Hiện Tại và Tương Lai. Hãy nhập câu hỏi tập trung rồi xáo bài nhé!',
+          speech: 'Trải bài ba lá soi rọi Quá khứ, Hiện tại và Tương lai. Hãy nhập câu hỏi rồi mình cùng xáo bài nhé.',
         };
       case 'SHUFFLING':
         return {
           state: 'shuffle',
-          speech: drawnCards.length === 0
-            ? 'Mèo Vàng đang kết hợp năng lượng thời gian của bạn vào các quân bài... 🐾🕰️'
-            : 'Mèo Vàng đang xáo bài để bạn nhặt tiếp lá mới nhé... ✨🐾',
+          speech:
+            drawnCards.length === 0
+              ? 'Mình đang xáo bài, kết nối dòng chảy thời gian quanh câu hỏi của bạn…'
+              : 'Mình xáo tiếp cho lá kế tiếp nhé…',
         };
-      case 'PICKING':
+      case 'PICKING': {
         const drawnCount = drawnCards.filter((c) => c.isFlipped).length;
-        if (drawnCount === 0) {
-          return { state: 'idle', speech: 'Đầu tiên, hãy rút lá bài đại diện cho vị thế QUÁ KHỨ của bạn...' };
-        } else if (drawnCount === 1) {
-          return { state: 'idle', speech: 'Tốt lắm. Tiếp theo, hãy rút lá bài của HIỆN TẠI...' };
-        } else {
-          return { state: 'idle', speech: 'Lá cuối cùng! Hãy chọn lá bài cho viễn cảnh TƯƠNG LAI...' };
-        }
+        if (drawnCount === 0) return { state: 'idle', speech: 'Đầu tiên, hãy rút lá bài đại diện cho QUÁ KHỨ.' };
+        if (drawnCount === 1) return { state: 'idle', speech: 'Tiếp theo, hãy rút lá bài cho HIỆN TẠI.' };
+        return { state: 'idle', speech: 'Lá cuối cùng — hãy chọn lá bài cho TƯƠNG LAI.' };
+      }
       case 'RESULT':
         return {
           state: 'happy',
-          speech: 'Cả ba quân bài định mệnh đã hé lộ! Bạn đã sẵn sàng lắng nghe Mèo Vàng luận giải toàn cảnh chưa?',
+          speech: 'Cả ba lá bài đã hé lộ. Bạn sẵn sàng nghe Mèo Vàng luận giải chưa?',
         };
       case 'INTERPRETING':
         return {
           state: 'reading',
-          speech: 'Ba dòng năng lượng thời gian đang giao thoa... Mèo Vàng đang tập trung luận giải cho bạn nhé! 🐱🔮',
+          speech: 'Ba dòng năng lượng đang giao thoa… Mình đang đọc kỹ từng lá một.',
         };
       case 'COMPLETE':
         return {
           state: 'happy',
-          speech: 'Mèo Vàng đã dệt xong sợi dây thời gian liên kết 3 lá bài rồi. Hãy cùng ngẫm nghĩ nhé! 🐱🍂',
+          speech: 'Mình đã nối xong câu chuyện của ba lá bài. Cùng ngẫm lại một chút nhé.',
         };
       default:
-        return { state: 'idle', speech: 'Mèo Vàng luôn lắng nghe bạn!' };
+        return { state: 'idle', speech: 'Mèo Vàng luôn lắng nghe bạn.' };
     }
   };
 
   const catProps = getCatProps();
 
-  // Bắt đầu xáo bài
   const handleStartShuffle = () => {
+    setMissingKey(false);
     setStep('SHUFFLING');
     setDrawnCards([]);
     setAiInterpretation('');
     setAiError('');
-
-    // Đảm bảo rút 3 lá bài khác nhau hoàn toàn từ deck 78 lá (Fisher-Yates)
     const randomResults = getRandomCards(3);
     setPreparedCards(randomResults);
 
     if (shuffleTheme === 'wheel-of-fate') {
       const weathers = ['wind', 'sun', 'fog'] as const;
-      const rw = weathers[Math.floor(Math.random() * weathers.length)];
-      setWeatherEffect(rw);
+      setWeatherEffect(weathers[Math.floor(Math.random() * weathers.length)]);
     } else {
       setWeatherEffect(null);
     }
 
-    const finishShuffle = () => {
-      setStep('PICKING');
-    };
-
+    const finishShuffle = () => setStep('PICKING');
     if (shuffleTheme !== 'soot-sprite') {
       setTimeout(finishShuffle, reduceMotion ? 100 : 1800);
     } else {
@@ -154,44 +134,29 @@ export default function ThreeCardReading() {
     }
   };
 
-  // Chọn từng lá bài thủ công
   const handleSelectCard = (index: number) => {
     if (step !== 'PICKING' || preparedCards.length === 0) return;
-
     const drawnCount = drawnCards.length;
     if (drawnCount >= 3) return;
 
-    // Rút lá bài tiếp theo từ danh sách đã chuẩn bị sẵn
     const nextCard = preparedCards[drawnCount];
     const newDrawn = [
       ...drawnCards,
-      {
-        card: nextCard.card,
-        isReversed: nextCard.isReversed,
-        isFlipped: true,
-      },
+      { card: nextCard.card, isReversed: nextCard.isReversed, isFlipped: true },
     ];
-
     setDrawnCards(newDrawn);
 
-    // Nếu đã rút đủ 3 lá
     if (newDrawn.length === 3) {
       setStep('RESULT');
     } else {
       setStep('SHUFFLING');
-
       if (shuffleTheme === 'wheel-of-fate') {
         const weathers = ['wind', 'sun', 'fog'] as const;
-        const rw = weathers[Math.floor(Math.random() * weathers.length)];
-        setWeatherEffect(rw);
+        setWeatherEffect(weathers[Math.floor(Math.random() * weathers.length)]);
       } else {
         setWeatherEffect(null);
       }
-
-      const finishShuffle = () => {
-        setStep('PICKING');
-      };
-
+      const finishShuffle = () => setStep('PICKING');
       if (shuffleTheme !== 'soot-sprite') {
         setTimeout(finishShuffle, reduceMotion ? 100 : 1500);
       } else {
@@ -200,11 +165,8 @@ export default function ThreeCardReading() {
     }
   };
 
-  // Chế độ tự động rút nhanh 3 lá
   const handleAutoDraw = () => {
     if (step !== 'PICKING' || preparedCards.length === 0) return;
-
-    // Thiết lập trạng thái ban đầu úp bài
     const tempCards = preparedCards.map((c) => ({
       card: c.card,
       isReversed: c.isReversed,
@@ -212,26 +174,20 @@ export default function ThreeCardReading() {
     }));
     setDrawnCards(tempCards);
     setStep('RESULT');
-
-    // Kích hoạt hiệu ứng lật tuần tự với delay 0.4 giây mỗi lá
     tempCards.forEach((_, idx) => {
       setTimeout(() => {
-        setDrawnCards((prev) =>
-          prev.map((c, i) => (i === idx ? { ...c, isFlipped: true } : c))
-        );
+        setDrawnCards((prev) => prev.map((c, i) => (i === idx ? { ...c, isFlipped: true } : c)));
       }, (idx + 1) * 400);
     });
   };
 
-  // Gọi AI luận giải
   const handleGetInterpretation = async () => {
     if (drawnCards.length < 3) return;
-
     if (!apiKey) {
-      alert('Vui lòng cài đặt API Key trong menu cài đặt ⚙️ góc trên bên phải trước khi gọi AI nhé!');
+      setMissingKey(true);
       return;
     }
-
+    setMissingKey(false);
     setStep('INTERPRETING');
     setAiLoading(true);
     setAiError('');
@@ -251,17 +207,9 @@ export default function ThreeCardReading() {
         meaningUpright: item.card.meaningUpright,
         meaningReversed: item.card.meaningReversed,
       }));
-
       const promptText = createUserPrompt(cardsReading, spreadType, userQuestion);
       setUserPrompt(promptText);
-
-      const response = await interpretCards(
-        apiKey,
-        cardsReading,
-        spreadType,
-        userQuestion
-      );
-
+      const response = await interpretCards(apiKey, cardsReading, spreadType, userQuestion);
       setAiInterpretation(response.interpretation);
       setStep('COMPLETE');
     } catch (err: any) {
@@ -273,7 +221,6 @@ export default function ThreeCardReading() {
     }
   };
 
-  // Rút lại từ đầu
   const handleReset = () => {
     setStep('INPUT');
     setUserQuestion('');
@@ -282,112 +229,118 @@ export default function ThreeCardReading() {
     setAiInterpretation('');
     setAiError('');
     setUserPrompt('');
+    setMissingKey(false);
   };
 
+  const currentStep: 1 | 2 | 3 =
+    step === 'INPUT' ? 1 : step === 'SHUFFLING' || step === 'PICKING' ? 2 : 3;
+  const drawnCount = drawnCards.filter((c) => c.isFlipped).length;
+
   return (
-    <div className="flex-1 w-full bg-transparent py-8 px-4 sm:px-6 lg:px-8 select-none flex flex-col items-center">
-      <div className="w-full max-w-4xl flex flex-col gap-6 items-stretch">
-        
-        {/* Title */}
-        <div className="text-center border-b border-gold-primary/10 pb-4">
-          <h1 className="font-cinzel text-2xl md:text-3xl font-extrabold text-gold-primary tracking-wider drop-shadow-[0_0_8px_var(--color-gold-glow)]">
-            Trải Bài Tarot Ba Lá
-          </h1>
-          <p className="font-lora text-xs md:text-sm text-text-secondary italic mt-1">
-            Soi tỏ mối quan hệ nhân quả giữa Quá Khứ · Hiện Tại · Tương Lai của câu chuyện.
-          </p>
+    <div className="flex w-full flex-1 flex-col items-center px-4 py-8 sm:px-6 lg:px-8">
+      <div className="flex w-full max-w-[1120px] flex-col gap-6">
+        {/* Header */}
+        <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <Link
+              href="/reading"
+              className="inline-flex items-center gap-1.5 text-sm text-ink-secondary transition-colors hover:text-gold"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              Các kiểu trải bài
+            </Link>
+            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+              Trải ba lá
+            </h1>
+            <p className="mt-1 text-[15px] text-ink-secondary">
+              Quá khứ · Hiện tại · Tương lai — nhìn trọn dòng chảy của câu chuyện.
+            </p>
+          </div>
+          <ReadingStepper current={currentStep} />
         </div>
 
-        {/* Core Screen */}
-        <div className="flex flex-col gap-6 items-stretch mt-2">
-          
-          {/* TOP COLUMN: Character Mèo Vàng (Full width, centered) */}
-          <div className="w-full max-w-xl mx-auto flex flex-col items-center justify-center p-4 bg-bg-surface/10 border border-gold-primary/5 rounded-2xl z-20 gap-4">
-            
-            {/* Lớp thông báo Tiến trình rút bài ngay trên đầu Mèo Vàng */}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+          {/* Cat sidebar */}
+          <aside className="order-2 flex flex-col items-center gap-3 rounded-3xl border border-line bg-surface/70 p-4 lg:order-1 lg:sticky lg:top-24">
             {step === 'PICKING' && (
-              <div className="w-full flex flex-col items-center gap-2 border-b border-gold-primary/10 pb-4 animate-[fadeIn_0.3s_ease-out]">
-                <div className="px-3 py-1 rounded-full bg-gold-primary/10 border border-gold-primary/20 text-gold-light text-xs font-sans font-bold tracking-wider uppercase flex items-center gap-1.5 shadow-[0_0_8px_rgba(244,162,97,0.15)]">
-                  <span>🔮 Tiến Trình:</span>
-                  <span className="text-white">{drawnCards.length} / 3 Lá</span>
-                </div>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold-soft px-3 py-1 text-xs font-semibold text-gold animate-[fadeIn_0.3s_ease-out]">
+                Đã rút {drawnCards.length} / 3 lá
               </div>
             )}
-
             <YellowCat
               state={catProps.state}
-              size="lg"
+              size="md"
               speechBubble={catProps.speech}
-              drawnCardsCount={drawnCards.filter((c) => c.isFlipped).length}
-              className={step === 'PICKING' ? "mt-2" : "mt-4"}
+              drawnCardsCount={drawnCount}
               currentCard={latestFlippedCard}
               spreadContext="three-card"
             />
-
-            {/* Nút rút bài nhanh gần gũi với Mèo Vàng */}
             {step === 'PICKING' && (
-              <button
-                onClick={handleAutoDraw}
-                className="w-full py-2.5 font-sans font-bold text-xs uppercase tracking-widest rounded-xl bg-gold-primary/15 border border-gold-primary/45 hover:border-gold-light hover:bg-gold-primary/25 text-gold-light hover:text-white cursor-pointer transition-all active:scale-95 shadow-[0_0_10px_rgba(244,162,97,0.1)] flex items-center justify-center gap-1.5 animate-[fadeIn_0.3s_ease-out]"
-              >
-                <span>🪄 Mèo Vàng Rút Nhanh</span>
-              </button>
+              <Button variant="secondary" size="sm" onClick={handleAutoDraw} className="w-full animate-[fadeIn_0.3s_ease-out]">
+                <Wand2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                Mèo Vàng rút nhanh
+              </Button>
             )}
-          </div>
+          </aside>
 
-          {/* BOTTOM COLUMN: Table and cards */}
-          <div className="w-full flex flex-col gap-6 items-stretch relative z-10">
+          {/* Workboard */}
+          <div className="order-1 flex min-w-0 flex-col gap-6 lg:order-2">
             <AnimatePresence mode="wait">
-              {/* STEP 1: INPUT QUESTION */}
               {step === 'INPUT' && (
                 <motion.div
                   key="step-input"
-                  initial={{ opacity: 0, y: 15, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -15, scale: 0.98 }}
-                  transition={{ duration: 0.25 }}
-                  className="bg-bg-surface/40 border border-gold-primary/15 rounded-2xl p-6 shadow-xl flex flex-col gap-5"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.22 }}
+                  className="flex flex-col gap-5 rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-warm)] sm:p-8"
                 >
-                  <h3 className="font-cinzel text-base md:text-lg text-gold-light font-bold tracking-wide">
-                    💬 Gửi Trực Giác Của Bạn Vào Câu Hỏi Thời Gian
-                  </h3>
-                  
+                  <div>
+                    <span className="eyebrow">Bước 1</span>
+                    <h2 className="mt-2 font-display text-2xl font-bold text-ink">
+                      Câu chuyện bạn muốn soi tỏ
+                    </h2>
+                    <p className="mt-1 text-sm text-ink-secondary">
+                      Một chủ đề hoặc câu hỏi giúp ba lá bài nói cùng một ngôn ngữ.
+                    </p>
+                  </div>
                   <div className="flex flex-col gap-2">
-                    <label className="text-xs text-text-secondary font-sans uppercase tracking-wider font-semibold">
-                      Nhập chủ đề/câu hỏi thời gian của bạn (Ví dụ: Sự nghiệp năm nay của tôi...)
+                    <label htmlFor="three-question" className="text-sm font-medium text-ink">
+                      Câu hỏi của bạn
                     </label>
                     <textarea
+                      id="three-question"
                       value={userQuestion}
                       onChange={(e) => setUserQuestion(e.target.value)}
-                      placeholder="Nhập câu hỏi để Mèo Vàng kết hợp xâu chuỗi thông điệp 3 lá một cách chính xác nhất nhé..."
-                      className="w-full h-24 bg-bg-elevated/40 border border-gold-primary/10 focus:border-gold-light focus:outline-none rounded-xl p-4 text-xs md:text-sm font-lora text-text-primary placeholder:text-text-secondary/40 focus:shadow-[0_0_12px_var(--color-gold-glow)] transition-all resize-none"
+                      placeholder="Ví dụ: Sự nghiệp năm nay của tôi sẽ chuyển biến thế nào?"
+                      className="h-28 w-full resize-none rounded-2xl border border-line bg-bg p-4 font-lora text-[15px] leading-relaxed text-ink placeholder:text-ink-muted focus:border-gold focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     />
                   </div>
-
-                  <button
-                    onClick={handleStartShuffle}
-                    className="w-full py-3.5 font-sans font-bold text-sm uppercase tracking-widest rounded-xl bg-gold-primary hover:bg-gold-light text-bg-deep cursor-pointer transition-all shadow-[0_0_15px_var(--color-gold-glow)] flex items-center justify-center gap-2"
-                  >
-                    <span>🃏 Bắt Đầu Xáo Bài</span>
-                  </button>
+                  <Button size="lg" onClick={handleStartShuffle} className="w-full">
+                    <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    Bắt đầu xáo bài
+                  </Button>
                 </motion.div>
               )}
 
-              {/* STEP 2: SHUFFLING & CARD DECK */}
               {(step === 'SHUFFLING' || step === 'PICKING') && (
                 <motion.div
                   key="step-picking"
-                  initial={{ opacity: 0, y: 15, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -15, scale: 0.98 }}
-                  transition={{ duration: 0.25 }}
-                  className="bg-[#12122b]/50 border border-gold-primary/15 rounded-2xl p-4 shadow-2xl flex flex-col items-center relative overflow-visible min-h-[380px] md:min-h-[440px]"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.22 }}
+                  className="relative flex min-h-[420px] flex-col items-center overflow-hidden rounded-3xl border border-line bg-surface p-4 shadow-[var(--shadow-warm)] sm:p-6"
                 >
-                  {/* Magic bg rings */}
-                  <div className="absolute w-[300px] h-[300px] rounded-full border border-gold-primary/5 -z-10 animate-[spin_60s_linear_infinite] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-                  
-                  {/* Đã chuyển Tiến trình và Rút Nhanh sang cạnh Mèo Vàng ở cột trái */}
-
+                  {step === 'PICKING' && (
+                    <p className="mb-2 text-center text-sm font-medium text-ink-secondary">
+                      {drawnCount === 0
+                        ? 'Chọn lá bài cho QUÁ KHỨ'
+                        : drawnCount === 1
+                          ? 'Chọn lá bài cho HIỆN TẠI'
+                          : 'Chọn lá bài cho TƯƠNG LAI'}
+                    </p>
+                  )}
                   <CardDeck
                     cardsCount={deckCount}
                     onSelectCard={handleSelectCard}
@@ -398,31 +351,23 @@ export default function ThreeCardReading() {
                     weatherEffect={weatherEffect}
                     reduceMotion={reduceMotion}
                     onStopShuffle={() => {
-                      if ((window as any).finishThreeShuffle) {
-                        (window as any).finishThreeShuffle();
-                      }
+                      if ((window as any).finishThreeShuffle) (window as any).finishThreeShuffle();
                     }}
                   />
                 </motion.div>
               )}
 
-              {/* STEP 3: RESULT READING BOARD & AI CALL */}
               {(step === 'RESULT' || step === 'INTERPRETING' || step === 'COMPLETE') && drawnCards.length > 0 && (
                 <motion.div
                   key="step-result"
-                  initial={{ opacity: 0, y: 15, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -15, scale: 0.98 }}
-                  transition={{ duration: 0.25 }}
-                  className="flex flex-col gap-6"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.22 }}
+                  className="flex flex-col gap-5"
                 >
-                  
-                  {/* Table board layout */}
-                  <div className="bg-bg-surface/35 border border-gold-primary/15 rounded-2xl p-5 shadow-2xl flex flex-col gap-5 items-center">
-                    <span className="text-[10px] font-sans font-bold text-gold-light/60 uppercase tracking-widest">
-                      Bàn Trải Bài Ba Lá Của Bạn:
-                    </span>
-                    
+                  <div className="flex flex-col items-center gap-4 rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow-warm)] sm:p-7">
+                    <span className="eyebrow">Bàn trải bài của bạn</span>
                     <ReadingBoard
                       cards={drawnCards}
                       spreadType={spreadType}
@@ -432,53 +377,58 @@ export default function ThreeCardReading() {
                     />
 
                     {step === 'RESULT' && (
-                      <button
-                        onClick={handleGetInterpretation}
-                        disabled={aiLoading}
-                        className="w-full max-w-lg mt-2 py-3.5 font-sans font-bold text-sm uppercase tracking-widest rounded-xl bg-gold-primary hover:bg-gold-light text-bg-deep cursor-pointer transition-all shadow-[0_0_12px_var(--color-gold-glow)] flex items-center justify-center gap-1.5"
-                      >
-                        <span>✨ Luận Giải Toàn Bộ Trải Bài</span>
-                      </button>
+                      <div className="flex w-full max-w-lg flex-col gap-3">
+                        {missingKey && (
+                          <div
+                            role="alert"
+                            className="flex items-start gap-2.5 rounded-2xl border border-gold/30 bg-gold-soft/70 p-3.5 text-left text-sm text-ink-secondary"
+                          >
+                            <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden="true" />
+                            <span>
+                              Bạn cần thêm API key Gemini trong <strong className="font-semibold text-ink">Cài đặt</strong>{' '}
+                              (góc trên bên phải) để Mèo Vàng luận giải trải bài này.
+                            </span>
+                          </div>
+                        )}
+                        <Button size="lg" onClick={handleGetInterpretation} disabled={aiLoading} className="w-full">
+                          <Sparkles className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                          Luận giải toàn bộ trải bài
+                        </Button>
+                      </div>
                     )}
                   </div>
 
-                  {/* AI Interpretation Box */}
                   {(step === 'INTERPRETING' || step === 'COMPLETE') && (
-                    <AIInterpretation
-                      interpretation={aiInterpretation}
-                      loading={aiLoading}
-                      error={aiError}
-                      onRetry={handleGetInterpretation}
-                      spreadInfo={`Trải bài 3 lá (Quá Khứ: ${drawnCards[0].card.nameVi} | Hiện Tại: ${drawnCards[1].card.nameVi} | Tương Lai: ${drawnCards[2].card.nameVi}) ${userQuestion ? `| Câu hỏi: "${userQuestion}"` : ''}`}
-                      userPrompt={userPrompt}
-                    />
-                  )}
-
-                  {/* Final Complete Tools Menu */}
-                  {step === 'COMPLETE' && (
-                    <div className="flex flex-wrap gap-3 justify-center md:justify-end font-sans">
-                      <button
-                        onClick={handleReset}
-                        className="px-5 py-2.5 text-xs md:text-sm font-bold rounded-xl bg-bg-surface hover:bg-bg-elevated border border-gold-primary/20 text-text-primary hover:text-gold-light cursor-pointer transition-all"
-                      >
-                        🔄 Rút Trải Bài Khác
-                      </button>
-                      <Link
-                        href="/"
-                        className="px-5 py-2.5 text-xs md:text-sm font-bold rounded-xl bg-bg-surface hover:bg-bg-elevated border border-gold-primary/20 text-text-secondary hover:text-text-primary transition-all flex items-center justify-center"
-                      >
-                        🏠 Về Trang Chủ
-                      </Link>
+                    <div className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-warm)] sm:p-8">
+                      <AIInterpretation
+                        interpretation={aiInterpretation}
+                        loading={aiLoading}
+                        error={aiError}
+                        onRetry={handleGetInterpretation}
+                        spreadInfo={`Trải bài 3 lá (Quá Khứ: ${drawnCards[0].card.nameVi} | Hiện Tại: ${drawnCards[1].card.nameVi} | Tương Lai: ${drawnCards[2].card.nameVi}) ${
+                          userQuestion ? `| Câu hỏi: "${userQuestion}"` : ''
+                        }`}
+                        userPrompt={userPrompt}
+                      />
                     </div>
                   )}
 
+                  {(step === 'COMPLETE' || step === 'RESULT') && (
+                    <div className="flex flex-wrap justify-center gap-3 sm:justify-end">
+                      <Button variant="secondary" size="md" onClick={handleReset}>
+                        <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                        Trải bài khác
+                      </Button>
+                      <Link href="/reading" className={buttonClasses('ghost', 'md')}>
+                        Về không gian trải bài
+                      </Link>
+                    </div>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-
         </div>
-
       </div>
 
       {selectedInspectCard && (
@@ -486,9 +436,9 @@ export default function ThreeCardReading() {
           card={selectedInspectCard}
           isOpen={!!selectedInspectCard}
           onClose={() => setSelectedInspectCard(null)}
+          singleCardOnly
         />
       )}
-
     </div>
   );
 }

@@ -240,10 +240,19 @@ export default function CardDeck({
                   onSelectCard(index);
                 }
               }}
-              className={`absolute w-[110px] h-[190px] md:w-[130px] md:h-[225px] origin-center group ${
-                isDeckSpread && !isShuffling
-                  ? 'cursor-pointer hover:drop-shadow-[0_0_20px_rgba(255,209,102,0.55)]'
-                  : ''
+              onKeyDown={(event) => {
+                if (!isDeckSpread || isShuffling) return;
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  playGhibliSFX('card-flip', enableSound);
+                  onSelectCard(index);
+                }
+              }}
+              role={isDeckSpread && !isShuffling ? 'button' : undefined}
+              tabIndex={isDeckSpread && !isShuffling ? 0 : undefined}
+              aria-label={isDeckSpread && !isShuffling ? `Chọn lá bài thứ ${index + 1}` : undefined}
+              className={`absolute w-[110px] h-[190px] md:w-[130px] md:h-[225px] origin-center group rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus ${
+                isDeckSpread && !isShuffling ? 'cursor-pointer' : ''
               }`}
               style={{
                 transformOrigin: 'center center',

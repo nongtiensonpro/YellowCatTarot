@@ -39,13 +39,7 @@ interface DebouncedTextareaProps {
   className: string;
 }
 
-function DebouncedTextarea({
-  initialValue,
-  onCommit,
-  placeholder,
-  rows,
-  className,
-}: DebouncedTextareaProps) {
+function DebouncedTextarea({ initialValue, onCommit, placeholder, rows, className }: DebouncedTextareaProps) {
   const [draft, setDraft] = useState(initialValue);
   const latestDraft = useRef(initialValue);
   const commitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -109,17 +103,17 @@ function ReaderGrimoire({
           animate={{ x: 0, opacity: 1 }}
           exit={shouldReduceMotion ? undefined : { x: '100%', opacity: 0 }}
           transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', damping: 25, stiffness: 220 }}
-          className="fixed top-0 right-0 bottom-0 w-full sm:w-[480px] z-50 bg-[#1c140d]/95 text-[#fdf0d5] border-l-2 border-[#d4af37]/40 shadow-[-20px_0_50px_rgba(0,0,0,0.8)] backdrop-blur-md flex flex-col font-serif select-none"
+          className="fixed top-0 right-0 bottom-0 w-full sm:w-[480px] z-50 bg-[#1c140d]/95 text-[var(--ink)] border-l-2 border-[var(--gold)]/40 shadow-[-20px_0_50px_rgba(0,0,0,0.8)] backdrop-blur-md flex flex-col font-serif select-none"
         >
           {/* Header */}
-          <div className="p-4 border-b border-[#d4af37]/20 flex items-center justify-between bg-[#281b12]">
+          <div className="p-4 border-b border-[var(--gold)]/20 flex items-center justify-between bg-[var(--surface-raised)]">
             <div className="flex items-center gap-2">
-              <span className="text-xl">📜</span>
+              <span className="text-xl"></span>
               <div>
-                <h3 className="text-lg font-bold text-[#e6c594] tracking-wide font-cinzel">
+                <h3 className="text-lg font-bold text-[var(--gold-bright)] tracking-wide font-cinzel">
                   Sổ Ghi Chép Grimoire
                 </h3>
-                <p className="text-[10px] text-[#b89f80] font-sans">
+                <p className="text-xs text-[var(--ink-secondary)] font-sans">
                   Nhật Ký & Cẩm Nang Diễn Giải Cho Người Đọc Bài
                 </p>
               </div>
@@ -129,15 +123,13 @@ function ReaderGrimoire({
                 readerAudio.playPageTurn();
                 onClose();
               }}
-              className="w-8 h-8 rounded-full bg-black/40 hover:bg-[#d4af37]/20 border border-[#d4af37]/30 text-[#e6c594] flex items-center justify-center transition-all cursor-pointer"
+              className="w-8 h-8 rounded-full bg-black/40 hover:bg-[var(--gold)]/20 border border-[var(--gold)]/30 text-[var(--gold-bright)] flex items-center justify-center transition-all cursor-pointer"
               title="Đóng Sổ Ghi Chép"
-            >
-              ✕
-            </button>
+            ></button>
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex border-b border-[#d4af37]/20 bg-[#17100a] text-xs font-sans font-bold uppercase tracking-wider">
+          <div className="flex border-b border-[var(--gold)]/20 bg-[#17100a] text-xs font-sans font-bold uppercase tracking-wider">
             <button
               onClick={() => {
                 readerAudio.playPageTurn();
@@ -145,11 +137,11 @@ function ReaderGrimoire({
               }}
               className={`flex-1 py-3 px-2 text-center border-b-2 transition-all cursor-pointer ${
                 activeTab === 'CARD'
-                  ? 'border-[#d4af37] text-[#e6c594] bg-[#281b12]/60'
-                  : 'border-transparent text-[#a38a6d] hover:text-[#e6c594]'
+                  ? 'border-[var(--gold)] text-[var(--gold-bright)] bg-[var(--surface-raised)]/60'
+                  : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--gold-bright)]'
               }`}
             >
-              🔍 Lá Bài Đang Chọn
+              Lá Bài Đang Chọn
             </button>
             <button
               onClick={() => {
@@ -158,11 +150,11 @@ function ReaderGrimoire({
               }}
               className={`flex-1 py-3 px-2 text-center border-b-2 transition-all cursor-pointer ${
                 activeTab === 'ALL_CARDS'
-                  ? 'border-[#d4af37] text-[#e6c594] bg-[#281b12]/60'
-                  : 'border-transparent text-[#a38a6d] hover:text-[#e6c594]'
+                  ? 'border-[var(--gold)] text-[var(--gold-bright)] bg-[var(--surface-raised)]/60'
+                  : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--gold-bright)]'
               }`}
             >
-              🎴 Tất Cả Lá Bài ({dealtCards.length})
+              Tất Cả Lá Bài ({dealtCards.length})
             </button>
             <button
               onClick={() => {
@@ -171,11 +163,11 @@ function ReaderGrimoire({
               }}
               className={`flex-1 py-3 px-2 text-center border-b-2 transition-all cursor-pointer ${
                 activeTab === 'JOURNAL'
-                  ? 'border-[#d4af37] text-[#e6c594] bg-[#281b12]/60'
-                  : 'border-transparent text-[#a38a6d] hover:text-[#e6c594]'
+                  ? 'border-[var(--gold)] text-[var(--gold-bright)] bg-[var(--surface-raised)]/60'
+                  : 'border-transparent text-[var(--ink-secondary)] hover:text-[var(--gold-bright)]'
               }`}
             >
-              ✍️ Nhật Ký Tổng Quan
+              Nhật Ký Tổng Quan
             </button>
           </div>
 
@@ -187,7 +179,7 @@ function ReaderGrimoire({
                 {selectedCard ? (
                   <div className="space-y-4">
                     {/* Card Title & Badge */}
-                    <div className="flex items-center gap-3 bg-[#281b12] p-3 rounded-xl border border-[#d4af37]/30">
+                    <div className="flex items-center gap-3 bg-[var(--surface-raised)] p-3 rounded-xl border border-[var(--gold)]/30">
                       <div className="w-16 h-28 flex-shrink-0 relative">
                         <TarotCard
                           card={selectedCard.card}
@@ -200,18 +192,24 @@ function ReaderGrimoire({
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="inline-block px-2 py-0.5 rounded bg-[#d4af37]/20 text-[#e6c594] text-[10px] font-sans font-bold uppercase tracking-wider mb-1">
+                        <div className="inline-block px-2 py-0.5 rounded bg-[var(--gold)]/20 text-[var(--gold-bright)] text-xs font-sans font-bold uppercase tracking-wider mb-1">
                           #{selectedCard.pickOrder} · {selectedCard.positionName}
                         </div>
-                        <h4 className="text-base font-bold text-[#e6c594] truncate">
+                        <h4 className="text-base font-bold text-[var(--gold-bright)] truncate">
                           {selectedCard.card.nameVi} ({selectedCard.card.nameEn})
                         </h4>
                         <p className="text-xs text-[#c4aa8a] font-sans">
-                          Trạng thái: <span className="font-bold text-[#e6c594]">{selectedCard.isReversed ? '↩ Ngược (Reversed)' : '✦ Xuôi (Upright)'}</span>
+                          Trạng thái:{' '}
+                          <span className="font-bold text-[var(--gold-bright)]">
+                            {selectedCard.isReversed ? '↩ Ngược (Reversed)' : ' Xuôi (Upright)'}
+                          </span>
                         </p>
                         <div className="flex flex-wrap gap-1 mt-2">
                           {selectedCard.card.keywordsVi.map((kw, i) => (
-                            <span key={i} className="px-1.5 py-0.5 rounded bg-black/40 text-[10px] text-[#d4af37] border border-[#d4af37]/20">
+                            <span
+                              key={i}
+                              className="px-1.5 py-0.5 rounded bg-black/40 text-xs text-[var(--gold)] border border-[var(--gold)]/20"
+                            >
                               {kw}
                             </span>
                           ))}
@@ -220,22 +218,24 @@ function ReaderGrimoire({
                     </div>
 
                     {/* Meaning Guide */}
-                    <div className="bg-[#24170e] p-4 rounded-xl border border-[#d4af37]/20 space-y-3 font-sans">
-                      <h5 className="text-xs font-bold text-[#e6c594] uppercase tracking-wider flex items-center gap-1.5">
-                        <span>📖</span> Ý Nghĩa Biểu Tượng Lá Bài
+                    <div className="bg-[var(--surface)] p-4 rounded-xl border border-[var(--gold)]/20 space-y-3 font-sans">
+                      <h5 className="text-xs font-bold text-[var(--gold-bright)] uppercase tracking-wider flex items-center gap-1.5">
+                        <span></span> Ý Nghĩa Biểu Tượng Lá Bài
                       </h5>
                       <div className="p-3 rounded-lg bg-black/30 text-xs text-[#e8d5be] leading-relaxed">
-                        <span className="font-bold text-[#d4af37] block mb-1">
-                          {selectedCard.isReversed ? '↩ Ý nghĩa chiều ngược:' : '✦ Ý nghĩa chiều xuôi:'}
+                        <span className="font-bold text-[var(--gold)] block mb-1">
+                          {selectedCard.isReversed ? '↩ Ý nghĩa chiều ngược:' : ' Ý nghĩa chiều xuôi:'}
                         </span>
-                        {selectedCard.isReversed ? selectedCard.card.meaningReversed : selectedCard.card.meaningUpright}
+                        {selectedCard.isReversed
+                          ? selectedCard.card.meaningReversed
+                          : selectedCard.card.meaningUpright}
                       </div>
                     </div>
 
                     {/* Reader Notes */}
                     <div className="space-y-2 font-sans">
-                      <label className="text-xs font-bold text-[#e6c594] uppercase tracking-wider flex items-center gap-1.5">
-                        <span>✍️</span> Diễn Giải Riêng Của Người Đọc Bài (Reader Notes)
+                      <label className="text-xs font-bold text-[var(--gold-bright)] uppercase tracking-wider flex items-center gap-1.5">
+                        <span></span> Diễn Giải Riêng Của Người Đọc Bài (Reader Notes)
                       </label>
                       <DebouncedTextarea
                         key={selectedCard.id}
@@ -243,16 +243,17 @@ function ReaderGrimoire({
                         onCommit={(notes) => onUpdateNotes(selectedCard.id, notes)}
                         placeholder="Nhập cảm nhận, trực giác và phân tích chi tiết của bạn cho lá bài này..."
                         rows={5}
-                        className="w-full p-3 rounded-xl bg-[#140d08] border border-[#d4af37]/30 text-[#fdf0d5] text-xs leading-relaxed focus:border-[#d4af37] focus:outline-none transition-colors"
+                        className="w-full p-3 rounded-xl bg-[#140d08] border border-[var(--gold)]/30 text-[var(--ink)] text-xs leading-relaxed focus:border-[var(--gold)] focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-[#a38a6d] font-sans space-y-3">
-                    <span className="text-4xl block">🎴</span>
+                  <div className="text-center py-12 text-[var(--ink-secondary)] font-sans space-y-3">
+                    <span className="text-4xl block"></span>
                     <p className="text-sm">Chưa có lá bài nào được chọn.</p>
                     <p className="text-xs text-[#8a7258]">
-                      Hãy nhấp vào một lá bài đã trải trên bàn để xem chi tiết biểu tượng và viết nhật ký diễn giải.
+                      Hãy nhấp vào một lá bài đã trải trên bàn để xem chi tiết biểu tượng và viết nhật ký diễn
+                      giải.
                     </p>
                   </div>
                 )}
@@ -266,7 +267,7 @@ function ReaderGrimoire({
                   dealtCards.map((c) => (
                     <div
                       key={c.id}
-                      className="p-3 rounded-xl bg-[#281b12] border border-[#d4af37]/25 flex items-center gap-3 hover:border-[#d4af37]/60 transition-all cursor-pointer"
+                      className="p-3 rounded-xl bg-[var(--surface-raised)] border border-[var(--gold)]/25 flex items-center gap-3 hover:border-[var(--gold)]/60 transition-all cursor-pointer"
                       onClick={() => {
                         readerAudio.playHover();
                         onSelectCard(c.id);
@@ -285,20 +286,20 @@ function ReaderGrimoire({
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-[10px] text-[#d4af37] font-bold uppercase">
+                        <div className="text-xs text-[var(--gold)] font-bold uppercase">
                           #{c.pickOrder} · {c.positionName}
                         </div>
-                        <div className="text-sm font-bold text-[#e6c594] truncate">
-                          {c.card.nameVi} {c.isReversed ? '↩' : '✦'}
+                        <div className="text-sm font-bold text-[var(--gold-bright)] truncate">
+                          {c.card.nameVi} {c.isReversed ? '↩' : ''}
                         </div>
-                        <div className="text-xs text-[#b89f80] truncate mt-0.5">
+                        <div className="text-xs text-[var(--ink-secondary)] truncate mt-0.5">
                           {c.notes ? `Ghi chú: ${c.notes}` : 'Chưa có ghi chú'}
                         </div>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-12 text-[#a38a6d]">
+                  <div className="text-center py-12 text-[var(--ink-secondary)]">
                     Chưa có lá bài nào được rút lên bàn.
                   </div>
                 )}
@@ -308,12 +309,13 @@ function ReaderGrimoire({
             {/* TAB: GENERAL READING JOURNAL */}
             {activeTab === 'JOURNAL' && (
               <div className="space-y-4 font-sans">
-                <div className="p-3 rounded-xl bg-[#281b12] border border-[#d4af37]/30">
-                  <h4 className="text-xs font-bold text-[#e6c594] uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                    <span>🔮</span> Tổng Kết Quẻ Bài (Overall Interpretation)
+                <div className="p-3 rounded-xl bg-[var(--surface-raised)] border border-[var(--gold)]/30">
+                  <h4 className="text-xs font-bold text-[var(--gold-bright)] uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                    <span></span> Tổng Kết Quẻ Bài (Overall Interpretation)
                   </h4>
-                  <p className="text-xs text-[#b89f80] leading-relaxed">
-                    Dành cho Người Đọc Bài tổng hợp toàn bộ năng lượng quẻ bài, liên kết giữa các lá và đưa ra lời khuyên cho Querent.
+                  <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
+                    Dành cho Người Đọc Bài tổng hợp toàn bộ năng lượng quẻ bài, liên kết giữa các lá và đưa ra
+                    lời khuyên cho Querent.
                   </p>
                 </div>
 
@@ -323,7 +325,7 @@ function ReaderGrimoire({
                   onCommit={onUpdateGeneralNotes}
                   placeholder="Viết tổng quan bức tranh quẻ bài, thông điệp chung và hướng dẫn hành động..."
                   rows={12}
-                  className="w-full p-4 rounded-xl bg-[#140d08] border border-[#d4af37]/30 text-[#fdf0d5] text-xs leading-relaxed focus:border-[#d4af37] focus:outline-none transition-colors"
+                  className="w-full p-4 rounded-xl bg-[#140d08] border border-[var(--gold)]/30 text-[var(--ink)] text-xs leading-relaxed focus:border-[var(--gold)] focus:outline-none transition-colors"
                 />
               </div>
             )}
